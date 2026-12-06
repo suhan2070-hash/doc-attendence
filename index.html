@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DRC Site Management Attendance</title>
+<meta name="theme-color" content="#C8102E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C8102E'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='800' font-size='22' fill='white' text-anchor='middle'%3EDRC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --drc:#C8102E; --drc2:#E8452C; --drc3:#F59E0B; --ink:#15202E; --ink2:#334155; --muted:#64748B;
+  --bg:#F3F5F9; --card:rgba(255,255,255,.86); --line:#E3E8EF;
+  --ok:#14A44D; --leave:#2563EB; --bad:#DC2626; --warn:#F59E0B; --off:#94A3B8;
+  --r:20px; --sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px -8px rgba(15,23,42,.12);
+  --sh2:0 2px 4px rgba(15,23,42,.05),0 22px 44px -16px rgba(15,23,42,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{width:18px;height:18px;flex:none;vertical-align:middle}
+/* animated aurora background */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#F7F8FB,#EEF1F6)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;animation:float 22s ease-in-out infinite}
+.aurora i:nth-child(1){width:520px;height:520px;background:#F7B2A8;left:-120px;top:-160px}
+.aurora i:nth-child(2){width:460px;height:460px;background:#FBD38D;right:-140px;top:120px;animation-delay:-7s;opacity:.32}
+.aurora i:nth-child(3){width:560px;height:560px;background:#BFD3FF;left:30%;bottom:-260px;animation-delay:-13s;opacity:.35}
+.aurora:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(21,32,46,.06) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,40px) scale(1.08)}66%{transform:translate(-40px,30px) scale(.95)}}
+/* layout */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px 22px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(227,232,239,.8)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;letter-spacing:.5px;background:linear-gradient(135deg,var(--drc2),var(--drc) 60%,#8E0B20);box-shadow:0 8px 18px -6px rgba(200,16,46,.6),inset 0 1px 0 rgba(255,255,255,.35);transform:perspective(200px) rotateX(8deg);flex:none}
+.brand b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.clockbox{margin-left:auto;display:flex;align-items:center;gap:10px}
+#clk{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;color:var(--ink2)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,164,77,.5)}70%{box-shadow:0 0 0 8px rgba(20,164,77,0)}100%{box-shadow:0 0 0 0 rgba(20,164,77,0)}}
+.p-open{background:#E7F8EE;color:var(--ok)} .p-before{background:#FFF6E5;color:#B45309} .p-closed{background:#FDECEC;color:var(--bad)} .p-off{background:#EEF2F6;color:var(--muted)}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#334155,#0F172A);flex:none}
+.who .nm{font-size:13px;font-weight:700;line-height:1.2;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .rl{font-size:11px;color:var(--muted)}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;color:var(--ink2);transition:.2s}
+.iconbtn:hover{color:var(--drc);border-color:#F3C2C8;transform:translateY(-1px)}
+.tabs{display:flex;gap:6px;padding:14px 22px 0;max-width:1320px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;border:1px solid transparent;background:transparent;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap;transition:.2s}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.7)}
+.tab.on{background:#fff;color:var(--drc);border-color:var(--line);box-shadow:var(--sh)}
+.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--drc);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;animation:pulse 1.8s infinite}
+main{max-width:1320px;margin:0 auto;padding:18px 22px 90px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 0 28px}
+footer b{color:var(--ink2)}
+/* cards */
+.card{background:var(--card);border:1px solid rgba(227,232,239,.9);border-radius:var(--r);box-shadow:var(--sh);padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s ease, box-shadow .25s ease;animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.card:hover{box-shadow:var(--sh2)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) perspective(800px) rotateX(6deg)}to{opacity:1;transform:translateY(0)}}
+.card h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:9px}
+.card h3 .ic{color:var(--drc)}
+.card h3 small{margin-left:auto;font-weight:600;color:var(--muted);font-size:12px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.span2{grid-column:span 2} .span3{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{display:flex;align-items:center;gap:14px;padding:16px}
+.kpi .badge3d{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:#fff;flex:none;position:relative;transform:translateZ(30px);box-shadow:0 12px 20px -10px var(--c),inset 0 1px 0 rgba(255,255,255,.4);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));animation:bob 4s ease-in-out infinite}
+.kpi:nth-child(2) .badge3d{animation-delay:-1s}.kpi:nth-child(3) .badge3d{animation-delay:-2s}.kpi:nth-child(4) .badge3d{animation-delay:-3s}
+.kpi .badge3d .ic{width:24px;height:24px}
+@keyframes bob{0%,100%{transform:translateZ(30px) translateY(0) rotateY(0)}50%{transform:translateZ(30px) translateY(-4px) rotateY(14deg)}}
+.kpi small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.ringcard b{font-size:20px}
+/* buttons, fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;padding:10px 16px;border-radius:13px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s;color:var(--ink)}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.primary{background:linear-gradient(135deg,var(--drc2),var(--drc));border-color:transparent;color:#fff;box-shadow:0 10px 22px -10px rgba(200,16,46,.8)}
+.btn.dark{background:var(--ink);color:#fff;border-color:transparent}
+.btn.ghost{background:rgba(255,255,255,.7)}
+.btn.danger{color:var(--bad);border-color:#F5C2C2}
+.btn.big{padding:15px 24px;font-size:16px;border-radius:16px}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.fld>span{display:flex;align-items:center;gap:6px}
+input[type=text],input[type=email],input[type=date],input[type=time],input[type=number],input:not([type]),select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font-size:14px;font-weight:500;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:#F0A3AE;box-shadow:0 0 0 4px rgba(200,16,46,.09)}
+textarea{min-height:76px;resize:vertical}
+.mt6{margin-top:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:13px;transition:.15s;user-select:none}
+.chip:hover{border-color:#F3C2C8}
+.chip.on{background:linear-gradient(135deg,#FFF1F2,#FFE4E6);border-color:#F19BA7;color:#9F1239;box-shadow:0 6px 14px -8px rgba(200,16,46,.6)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-duty{background:#E7F8EE;color:#0F7A3A}.t-leave{background:#E8F0FF;color:#1D4ED8}.t-declined{background:#FDECEC;color:#B91C1C}.t-pending{background:#FFF6E5;color:#B45309}.t-off{background:#EEF2F6;color:#64748B}
+.t-gray{background:#F1F5F9;color:#475569}
+.seg{display:inline-flex;background:#EEF1F6;border-radius:14px;padding:4px;gap:4px;width:100%}
+.seg button{flex:1;border:0;background:transparent;padding:11px;border-radius:11px;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:26px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:auto -60px -120px auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--hc,#C8102E) 0%,transparent 70%);opacity:.12;pointer-events:none}
+.orb{width:96px;height:96px;border-radius:30px;display:grid;place-items:center;color:#fff;position:relative;background:linear-gradient(145deg,color-mix(in srgb,var(--hc) 65%,#fff),var(--hc));box-shadow:0 22px 40px -18px var(--hc),inset 0 2px 0 rgba(255,255,255,.4);animation:spin3d 6s ease-in-out infinite;transform-style:preserve-3d}
+.orb .ic{width:44px;height:44px;transform:translateZ(20px)}
+.orb:after{content:"";position:absolute;inset:-8px;border-radius:36px;border:2px dashed color-mix(in srgb,var(--hc) 50%,transparent);animation:rot 14s linear infinite}
+@keyframes spin3d{0%,100%{transform:perspective(500px) rotateY(-14deg) rotateX(6deg)}50%{transform:perspective(500px) rotateY(14deg) rotateX(-4deg) translateY(-4px)}}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hero h2{margin:0 0 6px;font-size:24px;letter-spacing:-.3px}
+.hero p{margin:0;color:var(--ink2)}
+.hero .date{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.declined-stamp{display:inline-block;font-size:34px;font-weight:800;letter-spacing:4px;color:var(--bad);border:4px solid var(--bad);border-radius:12px;padding:2px 14px;transform:rotate(-4deg);animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both;margin-bottom:8px}
+@keyframes stamp{from{transform:scale(2) rotate(-4deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
+.detail{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.detail span{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
+.detail .ic{width:15px;height:15px;color:var(--drc)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line)}
+.li:last-child{border-bottom:0}
+.li .d{width:96px;font-weight:700;font-size:13px;flex:none}
+.li .s{flex:1;min-width:0;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.missed{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#FFF7ED,#FFFBEB);border:1px solid #FCD9A8;margin-top:10px}
+/* charts */
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar{display:grid;grid-template-columns:minmax(80px,140px) 1fr 36px;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.bar .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{height:12px;background:#EEF1F6;border-radius:99px;overflow:hidden}
+.bar .fl{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c1,#F0642E),var(--c2,#C8102E));width:var(--w);animation:grow 1s cubic-bezier(.2,.8,.2,1) both;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+@keyframes grow{from{width:0}}
+.donutwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut circle.seg{animation:dash 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dash{from{stroke-dasharray:0 999}}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;flex:1;min-width:140px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.trend{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:6px}
+.trend .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.trend .stk{flex:1;width:100%;max-width:46px;display:flex;flex-direction:column-reverse;border-radius:10px 10px 4px 4px;overflow:hidden;background:#F1F4F8}
+.trend .stk i{display:block;animation:up 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+@keyframes up{from{transform:scaleY(0)}}
+.trend small{font-size:11px;font-weight:700;color:var(--muted)}
+.veh{display:flex;flex-direction:column;gap:10px}
+.veh .v{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid var(--line)}
+.veh .vi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#475569,#1E293B);color:#fff;flex:none}
+/* table */
+.tablewrap{overflow:auto;border-radius:14px;border:1px solid var(--line);background:#fff;max-height:70vh}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #EEF1F6;white-space:nowrap}
+th{position:sticky;top:0;background:#F8FAFC;font-size:12px;color:var(--muted);font-weight:700;z-index:2}
+tr:hover td{background:#FCFCFE}
+td.wrap{white-space:normal;min-width:160px}
+.mx td.c{padding:6px;text-align:center}
+.mx .cell{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;transition:.15s}
+.mx .cell:hover{transform:scale(1.15)}
+.c-duty{background:#DCF5E6;color:#0F7A3A}.c-leave{background:#DEE9FF;color:#1D4ED8}.c-declined{background:#FDE2E2;color:#B91C1C}.c-pending{background:#FFF1D6;color:#B45309}.c-off{background:#F1F5F9;color:#94A3B8}.c-na{background:transparent;color:#CBD5E1;cursor:default}
+.mx th.d{text-align:center}
+.stickcol{position:sticky;left:0;background:#fff;z-index:1}
+th.stickcol{z-index:3;background:#F8FAFC}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.42);backdrop-filter:blur(4px)}
+.modal.show{display:flex;animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;border-radius:24px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 40px 80px -20px rgba(15,23,42,.5);animation:pop .35s cubic-bezier(.2,1.2,.3,1) both}
+.sheet.wide{max-width:820px}
+@keyframes pop{from{transform:translateY(24px) scale(.96) perspective(900px) rotateX(8deg);opacity:0}}
+.sheet header{position:sticky;top:0;background:#fff;z-index:2;display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.sheet header h3{margin:0;font-size:17px}
+.sheet header .x{margin-left:auto}
+.sheet .bd{padding:20px;display:flex;flex-direction:column;gap:16px}
+.sheet .ft{position:sticky;bottom:0;background:#fff;padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.err{background:#FDECEC;color:#B91C1C;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
+.note{background:#F1F5FF;color:#1E3A8A;border-radius:12px;padding:10px 12px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:60;transition:.3s;box-shadow:var(--sh2);display:flex;gap:8px;align-items:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,#EEF1F6,#F8FAFC,#EEF1F6);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:14px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.listchips .chip{cursor:default}
+.listchips .chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:0;display:grid}
+.listchips .chip button:hover{color:var(--bad)}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--drc)}
+.ckgrid{display:flex;flex-wrap:wrap;gap:8px}
+.ckgrid label{display:flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer;background:#fff}
+.ckgrid input{accent-color:var(--drc)}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login .card{width:100%;max-width:430px;padding:34px 30px;text-align:center}
+.login .logo{width:72px;height:72px;border-radius:22px;font-size:20px;margin:0 auto 16px;animation:spin3d 6s ease-in-out infinite}
+.login h1{margin:0 0 6px;font-size:22px}
+.login p{margin:0 0 22px;color:var(--muted);font-size:14px}
+.login form{display:flex;flex-direction:column;gap:12px;text-align:left}
+.login input{padding:14px;font-size:15px}
+.credit{margin-top:20px;font-size:12px;color:var(--muted)}
+@media (hover:hover){.tilt{will-change:transform}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .g2,.g3{grid-template-columns:1fr}.span2{grid-column:auto}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top{padding:10px 14px;gap:10px;flex-wrap:wrap}
+  .brand small{display:none}
+  .clockbox{order:3;width:100%;margin:0;justify-content:space-between}
+  .who .txt{display:none}
+  .who{margin-left:auto}
+  main{padding:14px 14px 100px}
+  .tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);justify-content:space-around;gap:2px}
+  .tab{flex-direction:column;gap:3px;font-size:11px;padding:8px 10px}
+  .tab.on{box-shadow:none}
+  .hero{grid-template-columns:1fr;text-align:center;justify-items:center;padding:22px}
+  .hero .detail{justify-content:center}
+  .orb{width:80px;height:80px}
+  .sheet{border-radius:22px 22px 0 0;max-height:94vh}
+  .modal{align-items:flex-end;padding:0}
+  .li .d{width:80px}
+  .li{flex-wrap:wrap;gap:8px}
+  .li .s{order:5;flex-basis:100%;white-space:normal}
+  .li .iconbtn{width:32px;height:32px}
+  footer{padding-bottom:90px}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div id="app"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG ============ */
+const SB_URL = 'https://urujincnvarujnqvmqnc.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVydWppbmNudmFydWpucXZtcW5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NTY4NTAsImV4cCI6MjEwOTUzMjg1MH0.M1B0C3nCPm45iCMMVEhTtpc1oHHC0nZFwsEldWWa_7Q';
+const TK = 'drc_att_token';
+
+/* ============ STATE & UTILS ============ */
+const S = { token:null, me:null, offset:0, view:'me', lastPhase:null,
+  dash:{date:null, team:''}, dashData:null,
+  rec:{from:null, to:null, team:'', q:''}, recData:null,
+  adminTab:'people', adminUsers:null, adminQ:'', form:null };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } }
+
+const P = {
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/>',
+  pin:'<path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  car:'<path d="M3 13l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6v5h-3v-2H6v2H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+  check:'<path d="M20 6L9 17l-5-5"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  tent:'<path d="M3 20L12 4l9 16z"/><path d="M9 20l3-6 3 6"/>',
+  umbrella:'<path d="M22 12a10 10 0 0 0-20 0z"/><path d="M12 12v7a2 2 0 0 0 4 0"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+  book:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  trend:'<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  layers:'<path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>',
+  route:'<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'
+};
+const ic = (n, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg>`;
+
+const ROLES = {admin:'Admin', subadmin:'Sub-admin', hop:'Head of Programme', manager:'Manager', employee:'Employee'};
+const PERMS = {access:'Manage people & who sees what (incl. dashboard cards, device approval)', records:'Add / edit / delete attendance entries', settings:'Camps, vehicles, lists & time-window rules'};
+const has = p => S.me.user.role === 'admin' || (S.me.user.role === 'subadmin' && (S.me.user.perms||[]).includes(p));
+const isAdminish = () => S.me.user.role === 'admin' || (S.me.user.role === 'subadmin' && (S.me.user.perms||[]).length > 0);
+const CARDS = {kpis:'Headline KPIs', camps:'Camp distribution', worktypes:'Work type mix', vehicles:'Vehicles & passengers',
+  leaves:'Leave breakdown', teams:'Team compliance', trend:'7-day trend', movement:'Movement board (who is where)'};
+const ST = {
+  duty:{label:'On duty', ic:'briefcase', color:'#14A44D', ch:'D'},
+  leave:{label:'On leave', ic:'umbrella', color:'#2563EB', ch:'L'},
+  declined:{label:'Declined', ic:'x', color:'#DC2626', ch:'✕'},
+  pending:{label:'Pending', ic:'clock', color:'#F59E0B', ch:'P'},
+  off:{label:'Off day', ic:'calendar', color:'#94A3B8', ch:'–'},
+  na:{label:'—', ic:'calendar', color:'#CBD5E1', ch:''}
+};
+const DURATIONS = ['Full day','Half day – morning','Half day – afternoon','1–2 hours','2–4 hours'];
+const LEAVE_DUR = ['Full day','Half day – morning','Half day – afternoon'];
+const VEH_EXTRA = ['No vehicle (office / walking)','Public / own transport'];
+const PALETTE = ['#C8102E','#F0642E','#F59E0B','#14A44D','#2563EB','#7C3AED','#0891B2','#DB2777','#64748B'];
+const ERR = {
+  not_registered:'This Job ID or email is not registered. Please ask your admin to add you.',
+  window_closed:'The attendance window is closed. Submissions are only accepted inside the allowed time.',
+  already_submitted:'You have already submitted for today and editing is turned off.',
+  date_not_allowed:'This date can no longer be submitted.',
+  work_type_required:'Please choose what work you are going to.',
+  leave_type_required:'Please choose the type of leave.',
+  admin_only:'Only admins can do this.',
+  job_id_and_name_required:'Job ID and name are required.',
+  duplicate_job_id_or_email:'Another person already uses this Job ID or email.',
+  duplicate_email_in_import:'The file contains an email that already belongs to someone else.',
+  cannot_demote_self:'You cannot remove your own admin access.',
+  cannot_delete_self:'You cannot delete your own account.',
+  window_start_after_end:'Window start time must be before the end time.',
+  range_too_large:'Please choose a shorter date range (max 3 months).',
+  value_required:'Please type a value.',
+  too_many_pending:'There are already 3 sign-in requests waiting for this account. Ask your manager or admin to approve or reject them first.',
+  setup_link_invalid:'This setup link is invalid, expired or already used.',
+  not_allowed:'You are not allowed to do this.',
+  use_sign_out:'This is the device you are using now. Use Sign out instead.',
+  device_not_found:'That device was already removed.',
+  only_admin_can_manage_admins:'Only a full Admin can add or change Admins and Sub-admins.',
+  invalid_role:'Invalid role.',
+  device_blocked:'This device has been blocked by the admin. Please contact the admin office.',
+  too_many_attempts:'Too many sign-in attempts from this device. Please try again in an hour.',
+  cannot_block_own_device:'You cannot block the device you are using.',
+  cannot_cancel:'Only a pending request can be cancelled.'
+};
+const AP = {pending:['Awaiting approval','t-pending','clock'], approved:['Approved','t-duty','check'], declined:['Rejected','t-declined','x'], cancelled:['Cancelled','t-gray','ban']};
+const apTag = r => r && AP[r.approval] ? `<span class="tag ${AP[r.approval][1]}">${ic(AP[r.approval][2])}${AP[r.approval][0]}</span>` : '';
+const errText = e => ERR[e?.message] || (/Failed to fetch|NetworkError/i.test(e?.message||'') ? 'No internet connection. Please try again.' : (e?.message || 'Something went wrong.'));
+
+async function rpc(fn, args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:'POST',
+    headers:{ apikey:SB_KEY, Authorization:'Bearer '+SB_KEY, 'Content-Type':'application/json' },
+    body: JSON.stringify(args||{}) });
+  const txt = await r.text(); let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){}
+  if(!r.ok){
+    const m = (j && j.message) || ('HTTP '+r.status);
+    if(m === 'session_expired'){ logout(true); }
+    else if(m === 'device_pending' && fn !== 'att_session_status'){ renderPending(); }
+    throw new Error(m);
+  }
+  return j;
+}
+const api = (fn, args={}) => rpc(fn, Object.assign({p_token:S.token}, args));
+
+/* ============ DHAKA TIME (server synced) ============ */
+function setServerNow(str){
+  const [d,t] = str.split('T'); const [y,m,dd] = d.split('-').map(Number); const [h,mi,s] = t.split(':').map(Number);
+  S.offset = Date.UTC(y,m-1,dd,h,mi,s) - Date.now();
+}
+const nowD = () => new Date(Date.now() + S.offset);           // UTC fields = Dhaka local
+const iso = d => d.toISOString().slice(0,10);
+const today = () => iso(nowD());
+function addDays(s,n){ const d = new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return iso(d); }
+const dow = s => new Date(s+'T00:00:00Z').getUTCDay();
+const hm = s => { const [h,m] = String(s||'0:0').split(':').map(Number); return h*60+(m||0); };
+const minsNow = () => { const d = nowD(); return d.getUTCHours()*60 + d.getUTCMinutes() + d.getUTCSeconds()/60; };
+const lists = k => (S.me?.lists||[]).filter(x => x.kind === k);
+const holidays = () => lists('holiday').map(x => x.value);
+function isWorkday(s){ return (S.me.settings.work_days||[]).includes(dow(s)) && !holidays().includes(s); }
+function phase(){ const t = today(); if(!isWorkday(t)) return 'off'; const m = minsNow(), st = S.me.settings;
+  if(m < hm(st.window_start)) return 'before'; if(m < hm(st.window_end)) return 'open'; return 'closed'; }
+const dhakaDate = ts => iso(new Date(new Date(ts).getTime() + 6*3600e3));
+const dhakaTime = ts => { const d = new Date(new Date(ts).getTime() + 6*3600e3); return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()); };
+const fmtDate = (s, o={}) => new Date(s+'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}, o));
+function statusOf(u, date, rec){
+  if(rec && rec.approval === 'cancelled') rec = null;
+  if(rec && rec.approval === 'declined') return 'declined';
+  if(rec) return rec.status === 'work' ? 'duty' : 'leave';
+  if(u.created_at && date < dhakaDate(u.created_at)) return 'na';
+  if(!isWorkday(date)) return 'off';
+  const t = today();
+  if(date > t) return 'na';
+  if(date < t) return 'declined';
+  return phase() === 'closed' ? 'declined' : 'pending';
+}
+const can = k => S.me.user.role === 'admin' || (Array.isArray(S.me.user.cards) ? S.me.user.cards.includes(k) : ((S.me.settings.cards||{})[k]||[]).includes(S.me.user.role));
+const initials = n => String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+function workIcon(w){ w = String(w||'');
+  if(/site|field/i.test(w)) return 'pin'; if(/meet/i.test(w)) return 'users'; if(/conf|workshop/i.test(w)) return 'mic';
+  if(/office/i.test(w)) return 'building'; if(/train/i.test(w)) return 'book'; return 'briefcase'; }
+const tag = st => `<span class="tag t-${st==='na'?'gray':st}">${ic(ST[st].ic)}${ST[st].label}</span>`;
+
+/* ============ UI HELPERS ============ */
+function toast(msg){ const t = $('#toast'); t.innerHTML = ic('check')+esc(msg); t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function openModal(html, wide){ const sh = $('#sheet'); sh.className = 'sheet'+(wide?' wide':''); sh.innerHTML = html; $('#modal').classList.add('show'); }
+function closeModal(){ $('#modal').classList.remove('show'); S.form = null; }
+function askConfirm(title, msg, yesLabel, fn){
+  openModal(`<header><h3>${esc(title)}</h3><button class="iconbtn x" onclick="closeModal()">${ic('x')}</button></header>
+   <div class="bd"><p style="margin:0">${msg}</p><div id="cfErr"></div></div>
+   <div class="ft"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="cfYes">${esc(yesLabel)}</button></div>`);
+  $('#cfYes').onclick = async () => { const b = $('#cfYes'); b.disabled = true;
+    try{ await fn(); closeModal(); }catch(e){ $('#cfErr').innerHTML = `<div class="err">${esc(errText(e))}</div>`; b.disabled = false; } };
+}
+function countUp(root){ (root||document).querySelectorAll('[data-cu]').forEach(el => { const v = +el.dataset.cu; const t0 = performance.now();
+  const step = t => { const p = Math.min(1,(t-t0)/900); el.textContent = Math.round(v*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
+// 3D tilt on hover
+document.addEventListener('pointermove', e => {
+  if(e.pointerType !== 'mouse') return;
+  const c = e.target.closest && e.target.closest('.tilt');
+  document.querySelectorAll('.tilt.tilting').forEach(x => { if(x !== c){ x.style.transform = ''; x.classList.remove('tilting'); } });
+  if(!c) return; const r = c.getBoundingClientRect(); const x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+  c.classList.add('tilting'); c.style.transform = `perspective(900px) rotateY(${x*8}deg) rotateX(${-y*8}deg) translateY(-3px)`;
+});
+
+/* ============ BOOT / AUTH ============ */
+function deviceId(){ let d = ls('drc_att_did'); if(!d){ d = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2,'0')).join(''); ls('drc_att_did', d); } return d || 'nostore'; }
+function fingerprint(){ const str = [navigator.userAgent, navigator.language, screen.width+'x'+screen.height+'x'+screen.colorDepth, (Intl.DateTimeFormat().resolvedOptions().timeZone||''), navigator.hardwareConcurrency||'', navigator.platform||'', navigator.maxTouchPoints||0].join('|');
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for(let i=0;i<str.length;i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909); h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0') + (h1>>>0).toString(16).padStart(8,'0'); }
+const devTag = id => id ? '#'+String(id).slice(0,4).toUpperCase() : '';
+function deviceLabel(){ const ua = navigator.userAgent;
+  const os = /iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android phone':/Windows/.test(ua)?'Windows PC':/Mac OS X/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'Device';
+  const br = /Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Browser';
+  return os+' · '+br; }
+async function boot(){
+  const m = location.hash.match(/^#setup=([A-Za-z0-9]+)/);
+  if(m){ history.replaceState(null, '', location.pathname + location.search);
+    try{ const r = await rpc('att_redeem_setup', {p_code:m[1], p_device:deviceLabel()}); ls(TK, r.token); }
+    catch(e){ S.token = ls(TK); if(!S.token) return renderLogin(errText(e)); } }
+  S.token = ls(TK);
+  if(!S.token) return renderLogin();
+  $('#app').innerHTML = `<div class="login"><div class="skel" style="width:320px"></div></div>`;
+  try{ await loadMe(); renderApp(); }
+  catch(e){ if(!S.token || e.message === 'device_pending') return; $('#app').innerHTML = `<div class="login"><div class="card"><div class="logo">DRC</div><h1>Can't connect</h1><p>${esc(errText(e))}</p><button class="btn primary" onclick="boot()">${ic('refresh')} Try again</button></div></div>`; }
+}
+async function loadMe(){ const m = await api('att_me'); S.me = m; setServerNow(m.window.now); S.lastPhase = phase(); }
+function renderLogin(msg){
+  $('#app').innerHTML = `<div class="login"><div class="card tilt">
+    <div class="logo">DRC</div>
+    <h1>Site Management Attendance</h1>
+    <p>Danish Refugee Council · Cox's Bazar<br>Sign in with your Job ID or official email.<br><span style="font-size:12px">Every sign-in is recorded with the device used.</span></p>
+    <form onsubmit="doLogin(event)">
+      <label class="fld"><span>${ic('user')} Job ID or official email</span>
+      <input id="lid" autocomplete="username" autocapitalize="none" placeholder="e.g. SM-1101 or name@drc.ngo" required></label>
+      <div id="lerr">${msg?`<div class="note">${esc(msg)}</div>`:''}</div>
+      <button class="btn primary big" id="lbtn">${ic('shield')} Sign in</button>
+    </form>
+    <div class="credit">Concept & design by <b>Suhanur Rahman Surjo</b></div>
+  </div></div>`;
+  setTimeout(() => $('#lid')?.focus(), 50);
+}
+async function doLogin(ev){
+  ev.preventDefault(); const v = $('#lid').value.trim(); if(!v) return; const b = $('#lbtn'); b.disabled = true; b.innerHTML = 'Signing in…';
+  try{ const r = await rpc('att_login', {p_id:v, p_device:deviceLabel(), p_device_id:deviceId(), p_fp:fingerprint()}); if(r.error) throw new Error(r.error); S.token = r.token; ls(TK, r.token); S.view = 'me';
+    if(r.status === 'pending'){ if(r.email_hint) toast('Tip: sign in with your official email to skip approval'); return renderPending(); } await loadMe(); renderApp(); }
+  catch(e){ $('#lerr').innerHTML = `<div class="err">${esc(errText(e))}</div>`; b.disabled = false; b.innerHTML = ic('shield')+' Sign in'; }
+}
+function renderPending(){
+  clearTimeout(S._pt); S.me = null;
+  if(!$('#pendbox')) $('#app').innerHTML = `<div class="login"><div class="card tilt" id="pendbox" style="--hc:#F59E0B"><div class="orb" style="margin:0 auto 18px">${ic('shield')}</div><div class="skel" style="height:90px"></div></div></div>`;
+  const poll = async () => {
+    if(!S.token) return;
+    try{
+      const st = await rpc('att_session_status', {p_token:S.token});
+      if(st.status === 'active'){ toast('Device approved'); await loadMe(); renderApp(); return; }
+      $('#pendbox').innerHTML = `<div class="orb" style="margin:0 auto 18px">${ic('shield')}</div>
+        <h1>Waiting for approval</h1>
+        <p>Hi <b>${esc(st.name)}</b> (${esc(st.job_id)}). This device — <b>${esc(st.device||'')}</b> — needs to be approved once before you can use the app.</p>
+        <div class="note" style="text-align:left;margin-bottom:16px">${ic('users')} Please ask ${st.approvers.length ? '<b>'+st.approvers.map(esc).join('</b> or <b>')+'</b>' : 'your admin'} to open the app → <b>Devices</b> and press <b>Approve</b>. This page updates by itself.</div>
+        <div class="row" style="justify-content:center"><button class="btn" onclick="renderPending()">${ic('refresh')} Check now</button><button class="btn danger" onclick="logout()">${ic('x')} Cancel request</button></div>
+        <div class="credit">Requested ${dhakaDate(st.requested_at)} at ${dhakaTime(st.requested_at)}</div>`;
+    }catch(e){ if(!S.token) return; }
+    S._pt = setTimeout(poll, 10000);
+  };
+  poll();
+}
+function logout(expired){
+  clearTimeout(S._pt);
+  const t = S.token; S.token = null; S.me = null; ls(TK, null); closeModal();
+  if(t && !expired) rpc('att_logout', {p_token:t}).catch(()=>{});
+  renderLogin(expired ? 'Your session ended or this device was not approved. Please sign in again.' : '');
+}
+
+/* ============ SHELL ============ */
+function tabsFor(){
+  const u = S.me.user, t = [['me','My Attendance','check']];
+  if(u.role === 'admin' || Object.keys(CARDS).some(can)) t.push(['dash','Dashboard','grid']);
+  if(u.role === 'admin' || S.me.scope_count > 1) t.push(['records','Team Records','table']);
+  const ra = S.me.settings.require_approval === true;
+  if(S.me.can_approve) t.push(['requests','Requests','inbox']);
+  if(has('access')) t.push(['logins','Login alerts','bell']);
+  if(has('access') || (ra && (u.role === 'hop' || (u.role === 'manager' && S.me.settings.manager_approve !== false)))) t.push(['devices','Devices','shield']);
+  if(isAdminish()) t.push(['admin','Admin','sliders']);
+  return t;
+}
+function renderApp(){
+  const u = S.me.user, st = S.me.settings;
+  if(!tabsFor().some(t => t[0] === S.view)) S.view = 'me';
+  $('#app').innerHTML = `
+  <header class="top">
+    <div class="brand"><div class="logo">DRC</div><div><b>${esc(st.unit||'Site Management')} Attendance</b><small>${esc(st.org||'Danish Refugee Council')} · ${esc(st.location||'CXB_BGD')}</small></div></div>
+    <div class="clockbox"><span id="clk"></span><span id="pill" class="pill"></span></div>
+    <div class="who"><div class="av">${esc(initials(u.name))}</div><div class="txt"><div class="nm">${esc(u.name)}</div><div class="rl">${esc(ROLES[u.role])} · ${esc(u.job_id)}</div></div>
+      <button class="iconbtn" title="Sign out" onclick="askConfirm('Sign out?','You will need your Job ID or email to sign in again on this device.','Sign out',async()=>logout())">${ic('logout')}</button></div>
+  </header>
+  <nav class="tabs" id="tabs" ${tabsFor().length<2?'style="display:none"':''}>${tabsFor().map(([k,l,i]) => `<button class="tab ${S.view===k?'on':''}" data-v="${k}" onclick="go('${k}')" style="position:relative">${ic(i)}<span>${l}</span>${badgeHtml(k)}</button>`).join('')}</nav>
+  <main id="view"></main>
+  <footer>Concept & design by <b>Suhanur Rahman Surjo</b> · ${esc(st.org||'Danish Refugee Council')}</footer>`;
+  tick(); go(S.view);
+}
+function go(v){
+  S.view = v;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  ({me:viewMe, dash:viewDash, records:viewRecords, requests:viewRequests, logins:viewLogins, devices:viewDevices, admin:viewAdmin})[v]();
+}
+function tick(){
+  if(!S.me || !$('#clk')) return;
+  const d = nowD(), p = phase(), st = S.me.settings;
+  $('#clk').textContent = fmtDate(iso(d)) + ' · ' + pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds());
+  const pill = $('#pill');
+  const txt = {open:`<span class="dot"></span>Window open · closes ${st.window_end}`, before:`${ic('clock')}Opens at ${st.window_start}`, closed:`${ic('lock')}Window closed`, off:`${ic('calendar')}Non-working day`}[p];
+  if(pill.dataset.p !== p){ pill.className = 'pill p-'+p; pill.innerHTML = txt; pill.dataset.p = p; }
+  const cd = $('#cd');
+  if(cd){ let left = Math.max(0, Math.round((hm(st.window_end) - minsNow())*60)); const h = Math.floor(left/3600), m = Math.floor(left%3600/60), s = left%60; cd.textContent = (h?h+'h ':'')+pad(m)+'m '+pad(s)+'s'; }
+  if(p !== S.lastPhase){ S.lastPhase = p; loadMe().then(() => { if(!$('#modal').classList.contains('show')) go(S.view); }).catch(()=>{}); }
+}
+setInterval(tick, 1000);
+function badgeHtml(k){ if(!S.me) return '';
+  if(k === 'requests' && S.me.approval_count) return `<b class="badge">${S.me.approval_count > 99 ? '99+' : S.me.approval_count}</b>`;
+  if(k === 'devices' && S.me.pending_count) return `<b class="badge">${S.me.pending_count}</b>`;
+  if(k === 'logins' && (S.me.flag_count || S.me.new_logins)) return `<b class="badge" style="${S.me.flag_count?'':'background:#334155;animation:none'}">${S.me.flag_count ? '!' : (S.me.new_logins > 99 ? '99+' : S.me.new_logins)}</b>`;
+  return ''; }
+function refreshBadge(){ ['requests','devices','logins'].forEach(k => { const b = document.querySelector(`.tab[data-v="${k}"]`); if(!b) return; b.querySelector('.badge')?.remove(); const h = badgeHtml(k); if(h) b.insertAdjacentHTML('beforeend', h); }); }
+setInterval(() => { if(S.me && document.visibilityState === 'visible' && !$('#modal').classList.contains('show')) loadMe().then(() => { refreshBadge(); if(!['records','admin','logins','devices','requests'].includes(S.view)) go(S.view); }).catch(()=>{}); }, 60000);
+document.addEventListener('visibilitychange', () => { if(S.me && document.visibilityState === 'visible') loadMe().then(() => { if(!$('#modal').classList.contains('show')) go(S.view); }).catch(()=>{}); });
+
+/* ============ MY ATTENDANCE ============ */
+function recDetail(r){
+  if(!r) return '';
+  const b = [];
+  if(r.status === 'work'){
+    if(r.work_type) b.push(`<span>${ic(workIcon(r.work_type))}${esc(r.work_type)}</span>`);
+    if(r.camp || r.location) b.push(`<span>${ic('tent')}${esc([r.camp, r.location].filter(Boolean).join(' · '))}</span>`);
+    if(r.vehicle) b.push(`<span>${ic('car')}${esc(r.vehicle)}</span>`);
+    if(r.duration) b.push(`<span>${ic('clock')}${esc(r.duration)}</span>`);
+    if(r.purpose) b.push(`<span>${ic('route')}${esc(r.purpose)}</span>`);
+  } else {
+    b.push(`<span>${ic('umbrella')}${esc(r.leave_type)}</span>`);
+    if(r.duration) b.push(`<span>${ic('clock')}${esc(r.duration)}</span>`);
+    if(r.note) b.push(`<span>${ic('edit')}${esc(r.note)}</span>`);
+  }
+  return `<div class="detail">${b.join('')}</div>`;
+}
+const recLine = r => !r ? '' : r.status === 'work'
+  ? [r.work_type, [r.camp, r.location].filter(Boolean).join(' · '), r.vehicle, r.duration].filter(Boolean).join(' — ')
+  : [r.leave_type, r.duration, r.note].filter(Boolean).join(' — ');
+
+function viewMe(){
+  const u = S.me.user, st = S.me.settings, t = today(), p = phase(), mine = S.me.mine||[];
+  const recT = mine.find(r => r.att_date === t && r.approval !== 'cancelled');
+  const editable = p === 'open' && (!recT || st.allow_edit !== false);
+  let hc, icn, title, sub = '', btn = '';
+  if(recT){
+    const duty = recT.status === 'work', rej = recT.approval === 'declined';
+    hc = rej ? '#DC2626' : duty ? '#14A44D' : '#2563EB'; icn = rej ? 'x' : duty ? workIcon(recT.work_type) : 'umbrella';
+    title = rej ? 'Your request was rejected' : duty ? "You're checked in — On duty" : "You're on leave today";
+    sub = apTag(recT) + ' Submitted at '+dhakaTime(recT.submitted_at)+(recT.edited_by_admin ? ' · by admin' : '')+(recT.decided_by && recT.approval!=='pending' ? ' · '+AP[recT.approval][0].toLowerCase()+' by '+esc(recT.decided_by) : '')
+      + (recT.decision_note ? `<br><span class="muted">Note: ${esc(recT.decision_note)}</span>` : '')
+      + (recT.approval === 'pending' ? '<br><span class="muted" style="font-size:13px">Your line manager or admin will approve it.</span>' : '');
+    btn = (editable ? `<button class="btn ghost" onclick="openFormFor('${t}')">${ic('edit')} ${rej?'Submit again':'Edit today'}</button>` : '')
+      + (recT.approval === 'pending' ? ` <button class="btn danger" style="margin-top:8px" onclick="cancelReq('${t}')">${ic('ban')} Cancel request</button>` : '');
+  } else if(p === 'off'){ hc = '#64748B'; icn = 'calendar'; title = 'No attendance needed today'; sub = 'Today is not a working day. Enjoy your day!'; }
+  else if(p === 'before'){ hc = '#F59E0B'; icn = 'clock'; title = 'Attendance opens at '+st.window_start; sub = 'Submit between <b>'+st.window_start+'</b> and <b>'+st.window_end+'</b>. The form is locked until then.'; }
+  else if(p === 'open'){ hc = '#C8102E'; icn = 'check'; title = "Give today's attendance"; sub = 'The window closes at <b>'+st.window_end+'</b> — <b id="cd"></b> left.';
+    btn = `<button class="btn primary big" onclick="openFormFor('${t}')">${ic('check')} Submit attendance</button>`; }
+  else { hc = '#DC2626'; icn = 'lock'; title = ''; sub = 'You did not submit before <b>'+st.window_end+'</b>, so today is marked <b>Declined</b> and the form is locked.'+
+    (Number(st.backfill_days) > 0 ? ' You can still submit this missed day on the next working day between '+st.window_start+'–'+st.window_end+'.' : ''); }
+
+  const bf = (p === 'open' ? (S.me.backfill||[]) : []);
+  const bfHtml = bf.length ? `<div class="card" style="margin-top:16px;animation-delay:.08s"><h3>${ic('alert')} Missed attendance you can still submit <small>only until ${st.window_end} today</small></h3>
+     ${bf.map(d => `<div class="missed"><div style="flex:1"><b>${fmtDate(d,{year:'numeric'})}</b><div class="muted" style="font-size:13px">Marked Declined — submit now to correct it.</div></div>
+       <button class="btn primary sm" onclick="openForm('${d}',null,{backfill:true})">${ic('plus')} Submit</button></div>`).join('')}</div>` : '';
+
+  const hist = [];
+  for(let i=0;i<30;i++){ const d = addDays(t,-i); const r = mine.find(x => x.att_date === d && x.approval !== 'cancelled'); const s = statusOf(u,d,r); if(s === 'na') continue; if(s === 'off' && !r) continue; hist.push({d,r,s}); }
+  const cnt = {duty:0, leave:0, declined:0}; hist.forEach(h => { if(cnt[h.s] !== undefined) cnt[h.s]++; });
+
+  $('#view').innerHTML = `
+  <div class="card hero tilt" style="--hc:${hc}">
+    <div class="orb">${ic(icn)}</div>
+    <div>
+      <div class="date">${fmtDate(t,{weekday:'long', year:'numeric', month:'long'})}</div>
+      ${title ? `<h2>${title}</h2>` : `<div class="declined-stamp">DECLINED</div>`}
+      <p>${sub}</p>
+      ${recDetail(recT)}
+    </div>
+    <div>${btn}</div>
+  </div>
+  ${bfHtml}
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card kpi tilt" style="--c:#14A44D;animation-delay:.05s"><div class="badge3d">${ic('briefcase')}</div><div><small>Days on duty (30d)</small><b data-cu="${cnt.duty}">0</b></div></div>
+    <div class="card kpi tilt" style="--c:#2563EB;animation-delay:.1s"><div class="badge3d">${ic('umbrella')}</div><div><small>Leave days (30d)</small><b data-cu="${cnt.leave}">0</b></div></div>
+    <div class="card kpi tilt" style="--c:#DC2626;animation-delay:.15s"><div class="badge3d">${ic('x')}</div><div><small>Declined (30d)</small><b data-cu="${cnt.declined}">0</b></div></div>
+  </div>
+  <div class="card" style="margin-top:16px;animation-delay:.2s"><h3>${ic('history')} My last 30 days <small>${esc(u.team||'')}</small></h3>
+    <div class="list">${hist.length ? hist.map(h => `<div class="li"><div class="d">${fmtDate(h.d)}</div>${tag(h.s)}<div class="s">${esc(recLine(h.r))}${h.r?.is_backfill?' <span class="tag t-gray">late entry</span>':''}</div>${h.r?apTag(h.r):''}${h.r?.approval==='pending'?`<button class="iconbtn" title="Cancel request" onclick="cancelReq('${h.d}')">${ic('ban')}</button>`:''}</div>`).join('') : '<div class="empty">No attendance yet.</div>'}</div>
+  </div>`;
+  countUp($('#view')); tick();
+}
+function openFormFor(d){ openForm(d, (S.me.mine||[]).find(r => r.att_date === d && r.approval !== 'cancelled'), {}); }
+function cancelReq(d){ askConfirm('Cancel this request?', `Your attendance request for ${fmtDate(d,{year:'numeric'})} will be cancelled. ${phase()==='open'?'You can submit again before '+S.me.settings.window_end+'.':'The window is closed, so the day will show as Declined.'}`, 'Cancel request',
+  async () => { await api('att_cancel_request', {p_date:d}); toast('Request cancelled'); await loadMe(); go(S.view); }); }
+
+/* ============ ATTENDANCE FORM ============ */
+function openForm(date, rec, opts){
+  opts = opts||{};
+  S.form = { date, admin:opts.user||null, backfill:!!opts.backfill,
+    status: rec?.status||'work', work_type: rec?.work_type||'', camp: rec?.camp||'', location: rec?.location||'', vehicle: rec?.vehicle||'',
+    duration: rec?.duration||'Full day', purpose: rec?.purpose||'', leave_type: rec?.leave_type||'', note: rec?.note||'', exists: !!rec };
+  renderForm();
+}
+function selOther(k, label, icon, opts){
+  const f = S.form, v = f[k]||'', inList = opts.includes(v), other = f['_o_'+k] || (v && !inList);
+  return `<label class="fld"><span>${ic(icon)} ${label}</span>
+    <select onchange="fSel('${k}',this.selectedIndex)"><option value="">— Select —</option>${opts.map(o => `<option ${o===v&&!other?'selected':''}>${esc(o)}</option>`).join('')}<option ${other?'selected':''}>Other (type it)…</option></select>
+    ${other ? `<input class="mt6" placeholder="Type ${esc(label.toLowerCase())}" value="${esc(inList?'':v)}" oninput="S.form['${k}']=this.value">` : ''}</label>`;
+}
+function fOpts(k){
+  const f = S.form;
+  if(k === 'camp') return lists('camp').map(x => x.value);
+  if(k === 'location') return lists('location').filter(x => !x.parent || x.parent === f.camp).map(x => x.value);
+  if(k === 'vehicle') return lists('vehicle').map(x => x.value).concat(VEH_EXTRA);
+  return [];
+}
+function fSel(k, idx){
+  const f = S.form, o = fOpts(k);
+  if(idx === 0){ f[k] = ''; f['_o_'+k] = false; }
+  else if(idx > o.length){ f[k] = ''; f['_o_'+k] = true; }
+  else { f[k] = o[idx-1]; f['_o_'+k] = false; }
+  if(k === 'camp'){ f.location = ''; f._o_location = false; }
+  renderForm();
+}
+function fSet(k, v){ S.form[k] = v; if(k === 'status'){ S.form.duration = 'Full day'; } renderForm(); }
+function renderForm(){
+  const f = S.form; if(!f) return;
+  const wts = lists('work_type').map(x => x.value), lts = lists('leave_type').map(x => x.value);
+  const who = f.admin ? `<div class="note">${ic('shield')} Admin entry for <b>${esc(f.admin.name)}</b> (${esc(f.admin.job_id)}) — time window does not apply and the entry is approved automatically.</div>` :
+              f.backfill ? `<div class="note">${ic('alert')} Late entry for a missed day. It will be marked as a late entry.</div>` : '';
+  const wtOther = f._o_wt || (f.work_type && !wts.includes(f.work_type));
+  const ltOther = f._o_lt || (f.leave_type && !lts.includes(f.leave_type));
+  const body = f.status === 'work' ? `
+    <div class="fld"><span>${ic('briefcase')} Where / what are you going to?</span>
+      <div class="chips">${wts.map((w,i) => `<div class="chip ${f.work_type===w&&!wtOther?'on':''}" onclick="S.form._o_wt=false;fSet('work_type',lists('work_type')[${i}].value)">${ic(workIcon(w))}${esc(w)}</div>`).join('')}
+      <div class="chip ${wtOther?'on':''}" onclick="S.form._o_wt=true;fSet('work_type','')">${ic('plus')}Other</div></div>
+      ${wtOther ? `<input class="mt6" placeholder="Type the work" value="${esc(f.work_type)}" oninput="S.form.work_type=this.value">` : ''}</div>
+    <div class="grid g2">${selOther('camp','Camp','tent',fOpts('camp'))}${selOther('location','Location / block','pin',fOpts('location'))}</div>
+    <div class="grid g2">${selOther('vehicle','Vehicle','car',fOpts('vehicle'))}
+      <label class="fld"><span>${ic('clock')} How long</span><select onchange="S.form.duration=this.value">${DURATIONS.map(d => `<option ${f.duration===d?'selected':''}>${d}</option>`).join('')}</select></label></div>
+    <label class="fld"><span>${ic('route')} Purpose / details</span><textarea placeholder="e.g. Shelter repair monitoring in Block C" oninput="S.form.purpose=this.value">${esc(f.purpose)}</textarea></label>`
+  : `
+    <div class="fld"><span>${ic('umbrella')} Type of leave</span>
+      <div class="chips">${lts.map((w,i) => `<div class="chip ${f.leave_type===w&&!ltOther?'on':''}" onclick="S.form._o_lt=false;fSet('leave_type',lists('leave_type')[${i}].value)">${esc(w)}</div>`).join('')}
+      <div class="chip ${ltOther?'on':''}" onclick="S.form._o_lt=true;fSet('leave_type','')">${ic('plus')}Other</div></div>
+      ${ltOther ? `<input class="mt6" placeholder="Type the leave" value="${esc(f.leave_type)}" oninput="S.form.leave_type=this.value">` : ''}</div>
+    <label class="fld"><span>${ic('clock')} Duration</span><select onchange="S.form.duration=this.value">${LEAVE_DUR.map(d => `<option ${f.duration===d?'selected':''}>${d}</option>`).join('')}</select></label>
+    <label class="fld"><span>${ic('edit')} Note (optional)</span><textarea placeholder="Optional note for your manager" oninput="S.form.note=this.value">${esc(f.note)}</textarea></label>`;
+  openModal(`<header><div class="av" style="background:linear-gradient(135deg,var(--drc2),var(--drc))">${ic('calendar')}</div><div><h3>Attendance · ${fmtDate(f.date,{year:'numeric'})}</h3><div class="muted" style="font-size:12px">${f.exists?'Update your entry':'New entry'}</div></div><button class="iconbtn x" onclick="closeModal()">${ic('x')}</button></header>
+    <div class="bd">${who}
+      <div class="seg"><button class="${f.status==='work'?'on':''}" onclick="fSet('status','work')">${ic('briefcase')} On duty</button><button class="${f.status==='leave'?'on':''}" onclick="fSet('status','leave')">${ic('umbrella')} On leave</button></div>
+      ${body}<div id="ferr"></div></div>
+    <div class="ft">${f.admin && f.exists ? `<button class="btn danger" onclick="adminDelRec()">${ic('trash')} Delete</button><span class="spacer"></span>` : ''}<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="fsave" onclick="submitForm()">${ic('check')} Save attendance</button></div>`);
+}
+async function submitForm(){
+  const f = S.form, b = $('#fsave');
+  const p = { status:f.status, duration:f.duration, note:f.note };
+  if(f.status === 'work') Object.assign(p, { work_type:f.work_type, camp:f.camp, location:f.location, vehicle:f.vehicle, purpose:f.purpose });
+  else p.leave_type = f.leave_type;
+  if(f.status === 'work' && !String(f.work_type).trim()) return $('#ferr').innerHTML = `<div class="err">${ERR.work_type_required}</div>`;
+  if(f.status === 'work' && /site|field/i.test(f.work_type) && !String(f.camp).trim()) return $('#ferr').innerHTML = `<div class="err">Please choose the camp you are going to.</div>`;
+  if(f.status === 'leave' && !String(f.leave_type).trim()) return $('#ferr').innerHTML = `<div class="err">${ERR.leave_type_required}</div>`;
+  b.disabled = true; b.textContent = 'Saving…';
+  try{
+    if(f.admin) await api('att_admin_save_record', {p_user:f.admin.id, p_date:f.date, p});
+    else await api('att_submit', {p_date:f.date, p});
+    closeModal(); toast('Attendance saved'); await loadMe(); go(S.view);
+  }catch(e){ if(!S.token) return; $('#ferr').innerHTML = `<div class="err">${esc(errText(e))}</div>`; b.disabled = false; b.innerHTML = ic('check')+' Save attendance';
+    if(e.message === 'window_closed' || e.message === 'date_not_allowed') loadMe().catch(()=>{}); }
+}
+function adminDelRec(){
+  const f = S.form;
+  askConfirm('Delete this entry?', `Remove ${esc(f.admin.name)}'s attendance for ${fmtDate(f.date,{year:'numeric'})}? It will show as Declined.`, 'Delete',
+    async () => { await api('att_admin_delete_record', {p_user:f.admin.id, p_date:f.date}); toast('Entry deleted'); await reloadCurrent(); });
+}
+async function reloadCurrent(){ await loadMe(); if(S.view === 'records') await loadRecords(); else go(S.view); }
+
+/* ============ DASHBOARD ============ */
+function teamOptions(users, cur){
+  const teams = [...new Set(users.map(u => u.team).filter(Boolean))].sort();
+  if(teams.length < 2) return '';
+  return `<select style="width:auto" onchange="${'%F'}(this.value)"><option value="">All teams</option>${teams.map(t => `<option ${t===cur?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+}
+async function viewDash(){
+  if(!S.dash.date) S.dash.date = today();
+  $('#view').innerHTML = `<div class="row" style="margin-bottom:16px"><h2 style="margin:0;font-size:20px">Dashboard</h2><span class="spacer"></span><div class="skel" style="height:40px;width:220px"></div></div><div class="kpis">${'<div class="skel"></div>'.repeat(6)}</div><div class="grid g2"><div class="skel" style="height:260px"></div><div class="skel" style="height:260px"></div></div>`;
+  try{ S.dashData = await api('att_data', {p_from:addDays(S.dash.date,-6), p_to:S.dash.date}); drawDash(); }
+  catch(e){ if(S.token) $('#view').innerHTML = `<div class="card empty">${esc(errText(e))}<br><br><button class="btn" onclick="viewDash()">${ic('refresh')} Retry</button></div>`; }
+}
+function dashSet(k,v){ S.dash[k] = v; if(k === 'date') viewDash(); else drawDash(); }
+function kpi(icn, label, v, c, delay){ return `<div class="card kpi tilt" style="--c:${c};animation-delay:${delay}s"><div class="badge3d">${ic(icn)}</div><div><small>${label}</small><b data-cu="${v}">0</b></div></div>`; }
+function ring(pct){ const r = 26, C = 2*Math.PI*r; return `<svg width="64" height="64" viewBox="0 0 64 64" style="flex:none;transform:rotate(-90deg)"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#EEF1F6" stroke-width="8"/><circle class="seg" cx="32" cy="32" r="${r}" fill="none" stroke="url(#rg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" style="animation:dash 1.3s both"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#F0642E"/><stop offset="1" stop-color="#C8102E"/></linearGradient></defs><text x="32" y="37" transform="rotate(90 32 32)" text-anchor="middle" font-size="14" font-weight="800" fill="#15202E">${pct}%</text></svg>`; }
+function bars(items, c1, c2){
+  if(!items.length) return '<div class="empty">No data for this day.</div>';
+  const mx = Math.max(...items.map(i => i[1]), 1);
+  return `<div class="bars">${items.map(([l,n],i) => `<div class="bar"><div class="lb" title="${esc(l)}">${esc(l)}</div><div class="tr"><div class="fl" style="--w:${n/mx*100}%;--c1:${c1};--c2:${c2};animation-delay:${i*.06}s"></div></div><div class="n">${n}</div></div>`).join('')}</div>`;
+}
+function donut(items){
+  if(!items.length) return '<div class="empty">No one on duty yet.</div>';
+  const tot = items.reduce((a,b) => a+b[1], 0), r = 54, C = 2*Math.PI*r; let off = 0;
+  const segs = items.map(([l,n],i) => { const len = n/tot*C; const s = `<circle class="seg" cx="70" cy="70" r="${r}" fill="none" stroke="${PALETTE[i%PALETTE.length]}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" style="animation-delay:${i*.1}s"/>`; off += len; return s; }).join('');
+  return `<div class="donutwrap"><svg class="donut" width="140" height="140" viewBox="0 0 140 140" style="transform:rotate(-90deg);filter:drop-shadow(0 10px 14px rgba(15,23,42,.15))">${segs}<circle cx="70" cy="70" r="40" fill="#fff"/><text x="70" y="76" transform="rotate(90 70 70)" text-anchor="middle" font-size="22" font-weight="800" fill="#15202E">${tot}</text></svg>
+    <div class="legend">${items.map(([l,n],i) => `<div><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(l)} <b style="float:right">${n}</b></div>`).join('')}</div></div>`;
+}
+const groupCount = (rows, fn) => { const m = new Map(); rows.forEach(r => { const k = fn(r); if(k == null) return; m.set(k, (m.get(k)||0)+1); }); return [...m.entries()].sort((a,b) => b[1]-a[1]); };
+function drawDash(){
+  const D = S.dashData, d = S.dash.date;
+  const users = D.users.filter(u => u.active !== false && (!S.dash.team || u.team === S.dash.team));
+  const rm = new Map(D.records.filter(r => r.approval !== 'cancelled').map(r => [r.user_id+'|'+r.att_date, r]));
+  const rowsFor = day => users.map(u => { const rec = rm.get(u.id+'|'+day); return {u, rec, st:statusOf(u,day,rec)}; }).filter(x => x.st !== 'na');
+  const rows = rowsFor(d);
+  const c = {duty:0, leave:0, declined:0, pending:0, off:0}; rows.forEach(x => c[x.st]++);
+  const expected = rows.length - c.off, submitted = c.duty + c.leave, comp = expected ? Math.round(submitted/expected*100) : 0;
+  const duty = rows.filter(x => x.st === 'duty'), leave = rows.filter(x => x.st === 'leave');
+  let h = `<div class="row" style="margin-bottom:16px"><h2 style="margin:0;font-size:20px">Dashboard</h2><span class="muted" style="font-size:13px">${fmtDate(d,{weekday:'long',year:'numeric',month:'long'})}${isWorkday(d)?'':' · non-working day'}</span><span class="spacer"></span>
+    ${teamOptions(D.users, S.dash.team).replace('%F',"(v=>dashSet('team',v))")}
+    <input type="date" style="width:auto" value="${d}" max="${today()}" onchange="this.value&&dashSet('date',this.value)">
+    <button class="iconbtn" title="Refresh" onclick="viewDash()">${ic('refresh')}</button></div>`;
+  if(can('kpis')) h += `<div class="kpis">${kpi('users','Staff',rows.length,'#334155',0)}${kpi('briefcase','On duty',c.duty,'#14A44D',.05)}${kpi('umbrella','On leave',c.leave,'#2563EB',.1)}${kpi('x','Declined',c.declined,'#DC2626',.15)}${kpi('clock','Pending',c.pending,'#F59E0B',.2)}
+    <div class="card kpi ringcard tilt" style="animation-delay:.25s">${ring(comp)}<div><small>Compliance</small><b>${submitted}/${expected}</b>${(()=>{const n=rows.filter(x=>x.rec&&x.rec.approval==='pending').length;return n?`<small style="color:#B45309">${n} awaiting approval</small>`:''})()}</div></div></div>`;
+  const cards = [];
+  if(can('camps')) cards.push(`<div class="card tilt"><h3>${ic('tent')} Staff by camp <small>${duty.length} on duty</small></h3>${bars(groupCount(duty, x => x.rec.camp || 'Camp not given'),'#F0642E','#C8102E')}</div>`);
+  if(can('worktypes')) cards.push(`<div class="card tilt"><h3>${ic('briefcase')} Work type mix</h3>${donut(groupCount(duty, x => x.rec.work_type))}</div>`);
+  if(can('vehicles')){ const vm = new Map(); duty.filter(x => x.rec.vehicle).forEach(x => { if(!vm.has(x.rec.vehicle)) vm.set(x.rec.vehicle, []); vm.get(x.rec.vehicle).push(x); });
+    const vs = [...vm.entries()].sort((a,b) => b[1].length - a[1].length);
+    cards.push(`<div class="card tilt"><h3>${ic('car')} Vehicles & passengers <small>${vs.filter(v => !VEH_EXTRA.includes(v[0])).length} vehicles</small></h3>${vs.length ? `<div class="veh">${vs.map(([v,ps]) => `<div class="v"><div class="vi">${ic('car')}</div><div style="min-width:0"><b>${esc(v)}</b> <span class="tag t-gray">${ps.length}</span><div class="muted" style="font-size:12px;margin-top:3px">${ps.map(p => esc(p.u.name)+(p.rec.camp?' → '+esc(p.rec.camp):'')).join(', ')}</div></div></div>`).join('')}</div>` : '<div class="empty">No vehicle movement.</div>'}</div>`); }
+  if(can('leaves')) cards.push(`<div class="card tilt"><h3>${ic('umbrella')} Leave breakdown <small>${leave.length} on leave</small></h3>${bars(groupCount(leave, x => x.rec.leave_type),'#60A5FA','#2563EB')}</div>`);
+  if(can('trend')){ const days = []; for(let i=6;i>=0;i--) days.push(addDays(d,-i));
+    const tr = days.map(day => { const rs = rowsFor(day); const k = {duty:0,leave:0,declined:0,pending:0}; rs.forEach(x => { if(k[x.st] !== undefined) k[x.st]++; }); return {day, k, tot:rs.filter(x => x.st !== 'off').length}; });
+    const mx = Math.max(...tr.map(t => t.tot), 1);
+    cards.push(`<div class="card tilt"><h3>${ic('trend')} Last 7 days</h3><div class="trend">${tr.map((t,i) => `<div class="col" title="${fmtDate(t.day)}: ${t.k.duty} duty, ${t.k.leave} leave, ${t.k.declined} declined"><div class="stk">${['duty','leave','pending','declined'].map(s => t.k[s] ? `<i style="height:${t.k[s]/mx*100}%;background:${ST[s].color};animation-delay:${i*.07}s"></i>` : '').join('')}</div><small>${fmtDate(t.day,{weekday:'short',day:undefined,month:undefined})}</small><small style="font-weight:600">${new Date(t.day+'T00:00:00Z').getUTCDate()}</small></div>`).join('')}</div>
+      <div class="row" style="margin-top:10px;font-size:12px;font-weight:600">${['duty','leave','pending','declined'].map(s => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${ST[s].color};margin-right:5px"></i>${ST[s].label}</span>`).join('')}</div></div>`); }
+  if(can('teams')){ const tm = new Map(); rows.forEach(x => { const k = x.u.team || 'No team'; if(!tm.has(k)) tm.set(k, {n:0,duty:0,leave:0,declined:0,pending:0,off:0}); const o = tm.get(k); o.n++; o[x.st]++; });
+    cards.push(`<div class="card tilt span2"><h3>${ic('users')} Team compliance</h3><div class="tablewrap"><table><thead><tr><th>Team</th><th>Staff</th><th>On duty</th><th>On leave</th><th>Declined</th><th>Pending</th><th>Compliance</th></tr></thead><tbody>${[...tm.entries()].map(([t,o]) => { const ex = o.n - o.off, pc = ex ? Math.round((o.duty+o.leave)/ex*100) : 0; return `<tr><td><b>${esc(t)}</b></td><td>${o.n}</td><td>${o.duty}</td><td>${o.leave}</td><td>${o.declined}</td><td>${o.pending}</td><td><div class="row" style="flex-wrap:nowrap"><div class="tr" style="width:90px;height:8px;background:#EEF1F6;border-radius:9px;overflow:hidden"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#F0642E,#C8102E);animation:grow 1s both"></div></div><b>${pc}%</b></div></td></tr>`; }).join('')}</tbody></table></div></div>`); }
+  if(can('movement')){ const order = {duty:0, leave:1, pending:2, declined:3, off:4};
+    const mv = rows.slice().sort((a,b) => order[a.st]-order[b.st] || a.u.name.localeCompare(b.u.name));
+    cards.push(`<div class="card span3"><h3>${ic('route')} Movement board — who is where <small>${rows.length} people</small></h3><div class="tablewrap"><table><thead><tr><th>Name</th><th>Team</th><th>Status</th><th>Work / leave</th><th>Camp · location</th><th>Vehicle</th><th>Duration</th><th>Purpose / note</th><th>Submitted</th></tr></thead><tbody>
+      ${mv.map(x => { const r = x.rec; return `<tr><td><b>${esc(x.u.name)}</b><div class="muted" style="font-size:12px">${esc(x.u.job_id)} · ${esc(x.u.designation||'')}</div></td><td>${esc(x.u.team||'')}</td><td>${tag(x.st)}${r && r.approval!=='approved' && r.approval!=='cancelled' ? '<div style="margin-top:4px">'+apTag(r)+'</div>' : ''}</td>
+        <td>${r ? esc(r.status==='work'?r.work_type:r.leave_type) : ''}</td><td>${r ? esc([r.camp,r.location].filter(Boolean).join(' · ')) : ''}</td><td>${esc(r?.vehicle||'')}</td><td>${esc(r?.duration||'')}</td><td class="wrap">${esc(r ? (r.purpose||r.note||'') : '')}</td><td>${r ? dhakaTime(r.submitted_at)+(r.is_backfill?' <span class="tag t-gray">late</span>':'') : ''}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Nobody in this view.</td></tr>'}</tbody></table></div></div>`); }
+  if(!cards.length && !can('kpis')) h += `<div class="card empty">${ic('lock')} No dashboard cards are enabled for your role. Ask the admin to enable them.</div>`;
+  h += `<div class="grid g2">${cards.join('')}</div>`;
+  $('#view').innerHTML = h; countUp($('#view'));
+}
+
+/* ============ TEAM RECORDS ============ */
+async function viewRecords(){
+  const R = S.rec; if(!R.to){ R.to = today(); R.from = addDays(R.to,-6); }
+  $('#view').innerHTML = `<div class="skel" style="height:56px;margin-bottom:16px"></div><div class="skel" style="height:420px"></div>`;
+  await loadRecords();
+}
+async function loadRecords(){
+  const R = S.rec;
+  try{ S.recData = await api('att_data', {p_from:R.from, p_to:R.to}); drawRecords(); }
+  catch(e){ if(S.token) $('#view').innerHTML = `<div class="card empty">${esc(errText(e))}<br><br><button class="btn" onclick="viewRecords()">${ic('refresh')} Retry</button></div>`; }
+}
+function recSet(k,v){
+  const R = S.rec; R[k] = v;
+  if(k === 'from' || k === 'to'){ if(R.from > R.to){ if(k==='from') R.to = R.from; else R.from = R.to; }
+    if((new Date(R.to) - new Date(R.from))/864e5 > 62){ if(k==='from') R.to = addDays(R.from,62); else R.from = addDays(R.to,-62); }
+    if(R.to > today()) R.to = today(); loadRecords(); }
+  else drawRecords();
+}
+function recUsers(){ const R = S.rec, q = R.q.toLowerCase();
+  return S.recData.users.filter(u => (!R.team || u.team === R.team) && (!q || (u.name+' '+u.job_id+' '+(u.designation||'')).toLowerCase().includes(q))); }
+function drawRecords(){
+  const R = S.rec, D = S.recData, adm = has('records');
+  const dates = []; for(let x = R.from; x <= R.to; x = addDays(x,1)) dates.push(x);
+  const rm = new Map(D.records.filter(r => r.approval !== 'cancelled').map(r => [r.user_id+'|'+r.att_date, r]));
+  const us = recUsers();
+  const focus = document.activeElement?.id === 'rq';
+  $('#view').innerHTML = `
+  <div class="card" style="margin-bottom:16px;padding:14px"><div class="row">
+    <h3 style="margin:0">${ic('table')} Team records</h3><span class="spacer"></span>
+    <label class="row" style="gap:6px;font-size:13px;font-weight:600">From <input type="date" style="width:auto" value="${R.from}" max="${today()}" onchange="this.value&&recSet('from',this.value)"></label>
+    <label class="row" style="gap:6px;font-size:13px;font-weight:600">To <input type="date" style="width:auto" value="${R.to}" max="${today()}" onchange="this.value&&recSet('to',this.value)"></label>
+    ${teamOptions(D.users, R.team).replace('%F',"(v=>recSet('team',v))")}
+    <div style="position:relative"><input id="rq" placeholder="Search name / Job ID" value="${esc(R.q)}" oninput="S.rec.q=this.value;clearTimeout(window._rq);window._rq=setTimeout(drawRecords,250)" style="width:200px;padding-left:34px"><span style="position:absolute;left:11px;top:11px;color:var(--muted)">${ic('search')}</span></div>
+    <button class="btn" onclick="exportCSV()">${ic('download')} Export CSV</button>
+  </div>
+  <div class="row" style="margin-top:10px;font-size:12px;font-weight:600;gap:14px">${['duty','leave','declined','pending','off'].map(s => `<span><span class="cell c-${s}" style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:10px;margin-right:4px">${ST[s].ch}</span>${ST[s].label}</span>`).join('')}<span><span class="cell" style="display:inline-block;width:20px;height:20px;border-radius:6px;outline:2px dashed #F59E0B;margin-right:4px;vertical-align:middle"></span>Awaiting approval</span>${adm?'<span class="muted">· Admin: tap any cell to add / edit / delete</span>':'<span class="muted">· Tap a cell for details</span>'}</div></div>
+  <div class="tablewrap mx"><table><thead><tr><th class="stickcol">Name</th><th>Team</th>${dates.map(d => `<th class="d">${fmtDate(d,{day:undefined,month:undefined})}<br>${new Date(d+'T00:00:00Z').getUTCDate()}</th>`).join('')}<th>D</th><th>L</th><th>✕</th></tr></thead><tbody>
+  ${us.map(u => { const k = {duty:0,leave:0,declined:0};
+    const cells = dates.map(d => { const r = rm.get(u.id+'|'+d), s = statusOf(u,d,r); if(k[s] !== undefined) k[s]++;
+      return `<td class="c"><span class="cell c-${s}" ${r&&r.approval==='pending'?'style="outline:2px dashed #F59E0B;outline-offset:1px"':''} ${s!=='na'||adm?`onclick="cellInfo('${u.id}','${d}')"`:''} title="${esc(ST[s].label+(r?' — '+recLine(r):''))}">${ST[s].ch}${r?.is_backfill?'<sup style="font-size:8px">L</sup>':''}</span></td>`; }).join('');
+    return `<tr><td class="stickcol"><b>${esc(u.name)}</b><div class="muted" style="font-size:11px">${esc(u.job_id)}${u.active===false?' · inactive':''}</div></td><td>${esc(u.team||'')}</td>${cells}<td><b style="color:#0F7A3A">${k.duty}</b></td><td><b style="color:#1D4ED8">${k.leave}</b></td><td><b style="color:#B91C1C">${k.declined}</b></td></tr>`; }).join('') || `<tr><td colspan="${dates.length+5}" class="empty">No people match.</td></tr>`}
+  </tbody></table></div>`;
+  if(focus){ const i = $('#rq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function cellInfo(uid, d){
+  const u = S.recData.users.find(x => x.id === uid), r = S.recData.records.find(x => x.user_id === uid && x.att_date === d && x.approval !== 'cancelled'), s = statusOf(u,d,r);
+  if(has('records')) return openForm(d, r, {user:u});
+  openModal(`<header><div class="av">${esc(initials(u.name))}</div><div><h3>${esc(u.name)}</h3><div class="muted" style="font-size:12px">${esc(u.job_id)} · ${esc(u.team||'')}</div></div><button class="iconbtn x" onclick="closeModal()">${ic('x')}</button></header>
+   <div class="bd"><div class="row"><b>${fmtDate(d,{weekday:'long',year:'numeric',month:'long'})}</b><span class="spacer"></span>${tag(s)}</div>
+   ${r ? '<div>'+apTag(r)+(r.decided_by&&r.approval!=='pending'?' <span class="muted" style="font-size:12px">by '+esc(r.decided_by)+'</span>':'')+'</div>'+recDetail(r)+`<div class="muted" style="font-size:12px">Submitted ${dhakaDate(r.submitted_at)} at ${dhakaTime(r.submitted_at)}${r.is_backfill?' · late entry':''}${r.edited_by_admin?' · edited by admin':''}</div>` : `<div class="muted">No attendance submitted.</div>`}</div>`);
+}
+function exportCSV(){
+  const R = S.rec, D = S.recData, rm = new Map(D.records.filter(r => r.approval !== 'cancelled').map(r => [r.user_id+'|'+r.att_date, r]));
+  const rows = [['Date','Job ID','Name','Designation','Team','Status','Work type','Camp','Location','Vehicle','Duration','Purpose','Leave type','Note','Submitted (Dhaka)','Late entry','Edited by admin','Approval']];
+  for(let d = R.from; d <= R.to; d = addDays(d,1)) recUsers().forEach(u => { const r = rm.get(u.id+'|'+d), s = statusOf(u,d,r); if(s === 'na') return;
+    rows.push([d,u.job_id,u.name,u.designation||'',u.team||'',ST[s].label,r?.work_type||'',r?.camp||'',r?.location||'',r?.vehicle||'',r?.duration||'',r?.purpose||'',r?.leave_type||'',r?.note||'',r?dhakaDate(r.submitted_at)+' '+dhakaTime(r.submitted_at):'',r?.is_backfill?'Yes':'',r?.edited_by_admin?'Yes':'',r?AP[r.approval]?.[0]||'':'']); });
+  download(`DRC_Attendance_${R.from}_to_${R.to}.csv`, rows);
+}
+function download(name, rows){
+  const csv = '﻿' + rows.map(r => r.map(c => { c = String(c ?? ''); return /[",\n]/.test(c) ? '"'+c.replace(/"/g,'""')+'"' : c; }).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ============ DEVICES (approval) ============ */
+async function viewDevices(){
+  $('#view').innerHTML = '<div class="skel" style="height:160px;margin-bottom:16px"></div><div class="skel" style="height:300px"></div>';
+  try{ S.devData = await api('att_devices'); drawDevices(); }
+  catch(e){ if(S.token) $('#view').innerHTML = `<div class="card empty">${esc(errText(e))}</div>`; }
+}
+const ago = ts => { const m = Math.round((Date.now() - new Date(ts).getTime())/60000); return m < 1 ? 'just now' : m < 60 ? m+' min ago' : m < 1440 ? Math.round(m/60)+' h ago' : Math.round(m/1440)+' days ago'; };
+function drawDevices(){
+  const D = S.devData, q = (S.devQ||'').toLowerCase();
+  const act = D.active.filter(x => !q || (x.user.name+' '+x.user.job_id+' '+(x.user.team||'')+' '+(x.device||'')).toLowerCase().includes(q));
+  const focus = document.activeElement?.id === 'dq';
+  $('#view').innerHTML = `
+  <div class="card" style="margin-bottom:16px"><h3>${ic('shield')} Waiting for approval <small>${D.pending.length}</small></h3>
+    ${D.pending.length ? `<div class="grid g2">${D.pending.map(x => `<div class="missed" style="margin:0"><div class="av">${esc(initials(x.user.name))}</div>
+      <div style="flex:1;min-width:0"><b>${esc(x.user.name)}</b> <span class="muted" style="font-size:12px">${esc(x.user.job_id)}</span>
+      <div class="muted" style="font-size:12px">${esc(x.user.team||ROLES[x.user.role])} · ${esc(x.device||'')} · ${ago(x.created_at)}</div></div>
+      <button class="btn primary sm" onclick="devAct(${x.id},'approve')">${ic('check')} Approve</button><button class="btn danger sm" onclick="devAct(${x.id},'reject')">${ic('x')}</button></div>`).join('')}</div>`
+      : `<div class="empty">${ic('check')} No devices are waiting.</div>`}
+    <div class="note" style="margin-top:12px">Only approve a request if you know the person is really signing in right now (for example they told you in person or by phone). A request you don't recognise → press ✕.</div></div>
+  <div class="card"><div class="row" style="margin-bottom:12px"><h3 style="margin:0">${ic('users')} Approved devices <small style="margin-left:8px">${D.active.length}</small></h3><span class="spacer"></span>
+    <input id="dq" placeholder="Search…" value="${esc(S.devQ||'')}" oninput="S.devQ=this.value;clearTimeout(window._dq);window._dq=setTimeout(drawDevices,200)" style="width:200px"></div>
+    <div class="tablewrap"><table><thead><tr><th>Person</th><th>Team</th><th>Device</th><th>Approved</th><th>Last used</th><th></th></tr></thead><tbody>
+    ${act.map(x => `<tr><td><b>${esc(x.user.name)}</b><div class="muted" style="font-size:12px">${esc(x.user.job_id)} · ${ROLES[x.user.role]}</div></td><td>${esc(x.user.team||'')}</td>
+      <td>${esc(x.device||'')}${x.current?' <span class="tag t-duty">this device</span>':''}</td>
+      <td style="font-size:12px">${x.approved_at?dhakaDate(x.approved_at):''}${x.approved_by?'<div class="muted">by '+esc(x.approved_by)+'</div>':''}</td><td style="font-size:12px">${ago(x.last_seen)}</td>
+      <td>${x.current?'':`<button class="btn danger sm" onclick="devAct(${x.id},'revoke')">${ic('logout')} Sign out</button>`}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No devices.</td></tr>'}
+    </tbody></table></div></div>`;
+  if(focus){ const i = $('#dq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+async function devAct(id, a){
+  const run = async () => { await api('att_device_action', {p_id:id, p_action:a}); toast(a==='approve'?'Device approved':a==='reject'?'Request rejected':'Device signed out');
+    S.devData = await api('att_devices'); S.me.pending_count = S.devData.pending.length; refreshBadge(); drawDevices(); };
+  if(a === 'approve') return run().catch(e => toast(errText(e)));
+  askConfirm(a==='reject'?'Reject this request?':'Sign this device out?', a==='reject'?'The person will have to sign in again and ask for approval.':'This device will be signed out and will need approval again.', a==='reject'?'Reject':'Sign out', run);
+}
+
+/* ============ REQUESTS (approval) ============ */
+async function viewRequests(){
+  if(!S.rq) S.rq = {st:'pending', from:addDays(today(),-30), to:today(), q:'', sel:new Set()};
+  $('#view').innerHTML = '<div class="skel" style="height:70px;margin-bottom:16px"></div><div class="skel" style="height:420px"></div>';
+  await loadRequests();
+}
+async function loadRequests(){
+  const R = S.rq;
+  try{ S.rqData = await api('att_requests', {p_status:R.st, p_from:R.from, p_to:R.to}); R.sel = new Set(); drawRequests(); }
+  catch(e){ if(S.token) $('#view').innerHTML = `<div class="card empty">${esc(errText(e))}</div>`; }
+}
+function rqSet(k,v){ const R = S.rq; R[k] = v; if(k === 'q') return drawRequests();
+  if(R.from > R.to){ if(k==='from') R.to = R.from; else R.from = R.to; }
+  if((new Date(R.to)-new Date(R.from))/864e5 > 92){ if(k==='from') R.to = addDays(R.from,92); else R.from = addDays(R.to,-92); }
+  loadRequests(); }
+function drawRequests(){
+  const R = S.rq, q = R.q.toLowerCase();
+  const rows = S.rqData.filter(r => !q || [r.user.name, r.user.job_id, r.user.team, r.work_type, r.leave_type, r.camp, r.vehicle].join(' ').toLowerCase().includes(q));
+  const actable = rows.filter(r => r.can_act && r.approval === 'pending');
+  const focus = document.activeElement?.id === 'rqq';
+  $('#view').innerHTML = `
+  <div class="card" style="margin-bottom:16px;padding:14px"><div class="row">
+    <h3 style="margin:0">${ic('inbox')} Attendance requests</h3><span class="spacer"></span>
+    <div class="seg" style="width:auto">${[['pending','Pending'],['approved','Approved'],['declined','Rejected'],['cancelled','Cancelled'],['all','All']].map(([k,l]) => `<button class="${R.st===k?'on':''}" onclick="S.rq.st='${k}';loadRequests()" style="padding:8px 11px">${l}</button>`).join('')}</div>
+    <label class="row" style="gap:6px;font-size:13px;font-weight:600">From <input type="date" style="width:auto" value="${R.from}" onchange="this.value&&rqSet('from',this.value)"></label>
+    <label class="row" style="gap:6px;font-size:13px;font-weight:600">To <input type="date" style="width:auto" value="${R.to}" onchange="this.value&&rqSet('to',this.value)"></label>
+    <input id="rqq" placeholder="Search…" value="${esc(R.q)}" oninput="S.rq.q=this.value;clearTimeout(window._rqq);window._rqq=setTimeout(()=>drawRequests(),200)" style="width:160px">
+  </div>
+  ${actable.length ? `<div class="row" style="margin-top:12px"><label class="switch" style="font-size:13px"><input type="checkbox" id="rq_all" ${R.sel.size&&R.sel.size===actable.length?'checked':''} onchange="rqAll(this.checked)"> Select all ${actable.length} I can approve</label><span class="spacer"></span>
+    <button class="btn primary sm" ${R.sel.size?'':'disabled'} onclick="rqAct([...S.rq.sel],'approve')">${ic('check')} Approve selected (${R.sel.size})</button>
+    <button class="btn danger sm" ${R.sel.size?'':'disabled'} onclick="rqDecline([...S.rq.sel])">${ic('x')} Reject selected</button></div>` : ''}</div>
+  <div class="tablewrap"><table><thead><tr><th></th><th>Date</th><th>Person</th><th>Request</th><th>Camp · vehicle</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(r => { const me = r.user.id === S.me.user.id;
+    return `<tr><td>${r.can_act&&r.approval==='pending'?`<input type="checkbox" style="width:18px;height:18px;accent-color:var(--drc)" ${R.sel.has(r.id)?'checked':''} onchange="rqSel(${r.id},this.checked)">`:''}</td>
+    <td><b>${fmtDate(r.att_date)}</b></td>
+    <td><b>${esc(r.user.name)}</b>${me?' <span class="tag t-gray">you</span>':''}<div class="muted" style="font-size:12px">${esc(r.user.job_id)} · ${esc(r.user.team||ROLES[r.user.role])}</div></td>
+    <td>${r.status==='work'?`<span class="tag t-duty">${ic(workIcon(r.work_type))}${esc(r.work_type)}</span>`:`<span class="tag t-leave">${ic('umbrella')}${esc(r.leave_type)}</span>`}<div class="muted" style="font-size:12px;margin-top:3px">${esc([r.duration, r.purpose||r.note].filter(Boolean).join(' · '))}</div></td>
+    <td style="font-size:13px">${esc([r.camp,r.location].filter(Boolean).join(' · '))}${r.vehicle?'<div class="muted">'+esc(r.vehicle)+'</div>':''}</td>
+    <td style="font-size:12px">${dhakaDate(r.submitted_at)===r.att_date?'':fmtDate(dhakaDate(r.submitted_at))+' '}${dhakaTime(r.submitted_at)}${r.is_backfill?' <span class="tag t-gray">late</span>':''}</td>
+    <td>${apTag(r)}${r.decided_by&&r.approval!=='pending'?`<div class="muted" style="font-size:11px;margin-top:3px">by ${esc(r.decided_by)}</div>`:''}${r.decision_note?`<div class="muted" style="font-size:11px">“${esc(r.decision_note)}”</div>`:''}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:6px">${r.can_act&&r.approval==='pending'?`<button class="btn primary sm" onclick="rqAct([${r.id}],'approve')">${ic('check')} Approve</button><button class="btn danger sm" title="Reject" onclick="rqDecline([${r.id}])">${ic('x')}</button>`:''}
+      ${r.can_act&&r.approval==='approved'?`<button class="btn sm" title="Change to rejected" onclick="rqDecline([${r.id}])">${ic('x')} Reject</button>`:''}${r.can_act&&r.approval==='declined'?`<button class="btn sm" onclick="rqAct([${r.id}],'approve')">${ic('check')} Approve</button>`:''}
+      ${me&&r.approval==='pending'?`<button class="btn danger sm" onclick="cancelReq('${r.att_date}')">${ic('ban')} Cancel</button>`:''}</div></td></tr>`; }).join('') || `<tr><td colspan="8" class="empty">${R.st==='pending'?ic('check')+' Nothing waiting for approval.':'No requests in this view.'}</td></tr>`}
+  </tbody></table></div>
+  <div class="note" style="margin-top:12px">${ic('users')} Line managers approve their own team. A manager's own request, and anyone without a line manager, is approved by the Head of Programme or Admins. Admins can approve anyone.</div>`;
+  if(focus){ const i = $('#rqq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function rqSel(id, on){ on ? S.rq.sel.add(id) : S.rq.sel.delete(id); drawRequests(); }
+function rqAll(on){ S.rq.sel = new Set(on ? S.rqData.filter(r => r.can_act && r.approval === 'pending').map(r => r.id) : []); drawRequests(); }
+async function rqAct(ids, action, note){
+  try{ const n = await api('att_request_action', {p_ids:ids, p_action:action, p_note:note||null}); toast((action==='approve'?'Approved ':'Rejected ')+n); closeModal(); await loadRequests(); loadMe().then(refreshBadge).catch(()=>{}); }
+  catch(e){ toast(errText(e)); }
+}
+function rqDecline(ids){
+  openModal(`<header><h3>${ic('x')} Reject ${ids.length>1?ids.length+' requests':'request'}?</h3><button class="iconbtn x" onclick="closeModal()">${ic('x')}</button></header>
+   <div class="bd"><label class="fld"><span>Reason (shown to the staff member, optional)</span><textarea id="rj_n" placeholder="e.g. Please correct the camp name"></textarea></label>
+   <div class="muted" style="font-size:13px">A rejected entry counts as Declined. If the window is still open, the person can submit again.</div></div>
+   <div class="ft"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="rj_y">${ic('x')} Reject</button></div>`);
+  $('#rj_y').onclick = () => { $('#rj_y').disabled = true; rqAct(ids, 'decline', $('#rj_n').value); };
+}
+
+/* ============ LOGIN ALERTS ============ */
+async function viewLogins(){
+  $('#view').innerHTML = '<div class="skel" style="height:140px;margin-bottom:16px"></div><div class="skel" style="height:420px"></div>';
+  try{ S.lg = await api('att_login_activity', {p_days:S.lgDays||14}); drawLogins();
+       api('att_login_mark_seen').then(() => { S.me.new_logins = 0; refreshBadge(); }).catch(()=>{}); }
+  catch(e){ if(S.token) $('#view').innerHTML = `<div class="card empty">${esc(errText(e))}</div>`; }
+}
+const RES = {ok:['Signed in','t-duty'], pending:['Waiting approval','t-pending'], unknown:['Unknown ID','t-declined'], blocked:['Blocked device','t-declined']};
+function drawLogins(){
+  const L = S.lg, q = (S.lgQ||'').toLowerCase(), f = S.lgF||'all';
+  const flagIds = new Set(L.flags.map(x => x.device_id));
+  const devCount = {}; L.logs.forEach(l => { if(l.device_id){ devCount[l.device_id] = devCount[l.device_id] || new Set(); devCount[l.device_id].add(l.user ? l.user.id : 'x:'+l.typed); } });
+  let logs = L.logs.filter(l => (f === 'all') || (f === 'flag' && flagIds.has(l.device_id)) || (f === 'fail' && (l.result === 'unknown' || l.result === 'blocked')) || (f === 'new' && l.id > L.last_seen));
+  if(q) logs = logs.filter(l => [l.typed, l.device, devTag(l.device_id), l.user?.name, l.user?.email, l.user?.job_id, l.user?.team].join(' ').toLowerCase().includes(q));
+  const focus = document.activeElement?.id === 'lq';
+  const when = ts => dhakaDate(ts) === today() ? 'Today '+dhakaTime(ts) : fmtDate(dhakaDate(ts))+' '+dhakaTime(ts);
+  $('#view').innerHTML = `
+  ${L.flags.length ? `<div class="card" style="margin-bottom:16px;border-color:#F5B5B5;background:linear-gradient(135deg,#FFF5F5,#FFFFFF)"><h3 style="color:#B91C1C">${ic('alert')} Suspicious: one device used for more than one account <small>${L.flags.length}</small></h3>
+    <div class="grid g2">${L.flags.map((x,i) => `<div class="missed" style="margin:0;background:#fff;border-color:#F5C2C2;align-items:flex-start"><div class="vi" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#EF4444,#B91C1C);color:#fff;flex:none">${ic('alert')}</div>
+      <div style="flex:1;min-width:0"><b>${esc(x.device||'Device')} <span class="tag t-gray">${devTag(x.device_id)}</span></b><div style="font-size:13px;margin-top:4px">${x.count} accounts: ${x.accounts.map(esc).join(', ')}</div><div class="muted" style="font-size:12px;margin-top:2px">Last: ${when(x.last_at)}</div></div>
+      <button class="btn danger sm" onclick="blockDev(${i},'flag')">${ic('ban')} Block</button></div>`).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:10px">Sometimes this is normal (e.g. a shared office computer). Block only if you don't recognise it.</div></div>` : ''}
+  <div class="card" style="margin-bottom:16px"><div class="row" style="margin-bottom:12px">
+    <h3 style="margin:0">${ic('bell')} Sign-in activity</h3><span class="spacer"></span>
+    <div class="seg" style="width:auto">${[['all','All'],['new','New'],['flag','Suspicious'],['fail','Failed']].map(([k,l]) => `<button class="${f===k?'on':''}" onclick="S.lgF='${k}';drawLogins()" style="padding:8px 12px">${l}</button>`).join('')}</div>
+    <select style="width:auto" onchange="S.lgDays=+this.value;viewLogins()">${[7,14,30,90].map(d => `<option value="${d}" ${(S.lgDays||14)===d?'selected':''}>Last ${d} days</option>`).join('')}</select>
+    <input id="lq" placeholder="Search name, email, device…" value="${esc(S.lgQ||'')}" oninput="S.lgQ=this.value;clearTimeout(window._lq);window._lq=setTimeout(drawLogins,200)" style="width:220px">
+    <button class="iconbtn" title="Refresh" onclick="viewLogins()">${ic('refresh')}</button></div>
+  <div class="tablewrap"><table><thead><tr><th>When</th><th>Person</th><th>Typed</th><th>Device</th><th>Result</th><th></th></tr></thead><tbody>
+  ${logs.slice(0,500).map(l => { const sus = flagIds.has(l.device_id), isNew = l.id > L.last_seen;
+    return `<tr style="${sus?'background:#FFF7F7':''}"><td style="font-size:12px">${isNew?'<span class="tag t-pending" style="margin-right:4px">new</span>':''}${when(l.at)}</td>
+    <td>${l.user ? `<b>${esc(l.user.name)}</b><div class="muted" style="font-size:12px">${esc(l.user.email||'no email')} · ${esc(l.user.job_id)}${l.user.team?' · '+esc(l.user.team):''}</div>` : '<span class="muted">—</span>'}</td>
+    <td style="font-size:12px">${esc(l.typed||'')}</td>
+    <td>${esc(l.device||'')} <span class="tag t-gray">${devTag(l.device_id)}</span>${sus?` <span class="tag t-declined">${devCount[l.device_id]?.size||2} accounts</span>`:''}</td>
+    <td><span class="tag ${RES[l.result]?.[1]||'t-gray'}">${RES[l.result]?.[0]||esc(l.result)}</span>${l.result==='ok'&&!l.session_active?'<div class="muted" style="font-size:11px">signed out</div>':''}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:6px">${l.session_active?`<button class="btn sm" onclick="revokeSess(${l.session_id})">${ic('logout')} Sign out</button>`:''}${l.device_id?`<button class="btn danger sm" title="Block this device" onclick="blockDev(${l.id},'log')">${ic('ban')}</button>`:''}</div></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No sign-ins in this view.</td></tr>'}
+  </tbody></table></div></div>
+  <div class="card"><h3>${ic('ban')} Blocked devices <small>${L.blocked.length}</small></h3>
+    ${L.blocked.length ? `<div class="list">${L.blocked.map(b => `<div class="li"><div style="flex:1;min-width:0"><b>${esc(b.device||'Device')} ${b.device_id?`<span class="tag t-gray">${devTag(b.device_id)}</span>`:''}${b.fp?' <span class="tag t-gray">+ similar devices</span>':''}</b><div class="muted" style="font-size:12px">${esc(b.reason||'')} · by ${esc(b.by||'')} · ${when(b.at)}</div></div><button class="btn sm" onclick="unblockDev(${b.id})">${ic('check')} Unblock</button></div>`).join('')}</div>` : '<div class="empty">No blocked devices.</div>'}</div>`;
+  if(focus){ const i = $('#lq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function blockDev(key, src){
+  const x = src === 'flag' ? S.lg.flags[key] : S.lg.logs.find(l => l.id === key);
+  const fp = x.fp || (S.lg.logs.find(l => l.device_id === x.device_id && l.fp)||{}).fp || '';
+  openModal(`<header><h3>${ic('ban')} Block this device?</h3><button class="iconbtn x" onclick="closeModal()">${ic('x')}</button></header>
+   <div class="bd"><p style="margin:0"><b>${esc(x.device||'Device')}</b> ${devTag(x.device_id)} will be signed out of every account and can't sign in again until you unblock it.</p>
+   <label class="fld"><span>Reason (optional)</span><input id="bk_r" placeholder="e.g. tried several accounts"></label>
+   <label class="switch" style="font-size:13px"><input type="checkbox" id="bk_fp"> Also block devices that look exactly the same (stronger, but may block another phone of the same model)</label>
+   <div id="bkErr"></div></div>
+   <div class="ft"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="bk_y">${ic('ban')} Block device</button></div>`);
+  $('#bk_y').onclick = async () => { $('#bk_y').disabled = true;
+    try{ const n = await api('att_block_device', {p_device_id:x.device_id||'', p_fp:$('#bk_fp').checked?fp:'', p_device:x.device||'', p_reason:$('#bk_r').value});
+      closeModal(); toast('Device blocked'+(n?' · '+n+' sign-in(s) ended':'')); viewLogins(); loadMe().then(refreshBadge).catch(()=>{}); }
+    catch(e){ $('#bkErr').innerHTML = `<div class="err">${esc(errText(e))}</div>`; $('#bk_y').disabled = false; } };
+}
+async function unblockDev(id){ try{ await api('att_unblock_device', {p_id:id}); toast('Device unblocked'); viewLogins(); }catch(e){ toast(errText(e)); } }
+function revokeSess(id){ askConfirm('Sign this person out?', 'They will need to sign in again on that device.', 'Sign out', async () => { await api('att_revoke_session', {p_session_id:id}); toast('Signed out'); viewLogins(); }); }
+
+/* ============ ADMIN ============ */
+async function viewAdmin(){
+  const tabs = [['people','People & access','users','access'],['lists','Camps, vehicles & lists','layers','settings'],['settings','Time window & rules','clock','settings'],['cards','Dashboard access','grid','access']].filter(t => has(t[3]));
+  if(!tabs.some(t => t[0] === S.adminTab)) S.adminTab = tabs[0][0];
+  $('#view').innerHTML = `<div class="subtabs">${tabs.map(([k,l,i]) => `<button class="tab ${S.adminTab===k?'on':''}" onclick="S.adminTab='${k}';viewAdmin()">${ic(i)}<span>${l}</span></button>`).join('')}</div><div id="adm"></div>`;
+  ({people:admPeople, lists:admLists, settings:admSettings, cards:admCards})[S.adminTab]();
+}
+async function loadAdminUsers(){ const d = await api('att_data', {p_from:today(), p_to:today()}); S.adminUsers = d.users; }
+async function admPeople(){
+  if(!S.adminUsers){ $('#adm').innerHTML = '<div class="skel" style="height:360px"></div>'; try{ await loadAdminUsers(); }catch(e){ if(S.token) $('#adm').innerHTML = `<div class="card empty">${esc(errText(e))}</div>`; return; } }
+  drawPeople();
+}
+function drawPeople(){
+  const q = S.adminQ.toLowerCase(), us = S.adminUsers.filter(u => !q || (u.name+' '+u.job_id+' '+(u.email||'')+' '+(u.team||'')+' '+ROLES[u.role]).toLowerCase().includes(q));
+  const cnt = r => S.adminUsers.filter(u => u.role === r).length;
+  const focus = document.activeElement?.id === 'aq';
+  $('#adm').innerHTML = `
+  <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${kpi('shield','Admins / Sub-admins',cnt('admin')+cnt('subadmin'),'#C8102E',0)}${kpi('layers','Heads of Programme',cnt('hop'),'#7C3AED',.05)}${kpi('users','Managers',cnt('manager'),'#F0642E',.1)}${kpi('user','Employees',cnt('employee'),'#334155',.15)}</div>
+  <div class="card"><div class="row" style="margin-bottom:14px">
+    <h3 style="margin:0">${ic('users')} People <small style="margin-left:8px">${S.adminUsers.length}</small></h3><span class="spacer"></span>
+    <input id="aq" placeholder="Search…" value="${esc(S.adminQ)}" oninput="S.adminQ=this.value;clearTimeout(window._aq);window._aq=setTimeout(drawPeople,200)" style="width:180px">
+    <button class="btn" onclick="templateCSV()">${ic('download')} Template</button>
+    <label class="btn">${ic('upload')} Import Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(this)"></label>
+    <button class="btn primary" onclick="userModal()">${ic('plus')} Add person</button></div>
+  <div class="note" style="margin-bottom:12px">${ic('shield')} People sign in with their <b>Job ID</b> or <b>email</b> only. <b>Employees</b> see only themselves. <b>Managers</b> see the teams ticked under “Can see teams”. <b>Sub-admins</b> see the teams you tick (or everyone) and only do the jobs you allow. <b>Head of Programme</b> and <b>Admin</b> see everyone. Admins (and anyone with “email sign-in”) log in on any device with their official email — everyone else's new device must be approved in <b>Devices</b>.</div>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Job ID</th><th>Email</th><th>Team</th><th>Role</th><th>Can see</th><th>Status</th><th></th></tr></thead><tbody>
+  ${us.map(u => `<tr><td><b>${esc(u.name)}</b><div class="muted" style="font-size:12px">${esc(u.designation||'')}</div></td><td>${esc(u.job_id)}</td><td>${esc(u.email||'')}</td><td>${esc(u.team||'')}</td>
+    <td><span class="tag ${u.role==='admin'||u.role==='subadmin'?'t-declined':u.role==='hop'?'t-leave':u.role==='manager'?'t-pending':'t-gray'}">${ROLES[u.role]}</span>${u.direct_login?`<div class="muted" style="font-size:11px;margin-top:3px">${ic('shield')} email sign-in, no approval</div>`:''}</td>
+    <td class="wrap" style="font-size:12px">${u.role==='admin'||u.role==='hop'||u.view_all ? 'Everyone' : (u.view_teams||[]).length ? esc(u.view_teams.join(', ')) : 'Only self'}${u.role==='subadmin'?`<div class="muted">Can: ${(u.perms||[]).length?u.perms.join(', '):'view only'}</div>`:''}${Array.isArray(u.cards)?`<div class="muted">Custom cards (${u.cards.length})</div>`:''}</td>
+    <td>${u.active===false?'<span class="tag t-gray">Inactive</span>':'<span class="tag t-duty">Active</span>'}</td>
+    <td>${S.me.user.role!=='admin'&&(u.role==='admin'||u.role==='subadmin')?'':`<div class="row" style="flex-wrap:nowrap;gap:6px"><button class="iconbtn" title="Edit" onclick="userModal('${u.id}')">${ic('edit')}</button>${u.id!==S.me.user.id?`<button class="iconbtn" title="Delete" onclick="delUser('${u.id}')">${ic('trash')}</button>`:''}</div>`}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No people found.</td></tr>'}
+  </tbody></table></div></div>`;
+  countUp($('#adm'));
+  if(focus){ const i = $('#aq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function userModal(id){
+  const u = id ? S.adminUsers.find(x => x.id === id) : {role:'employee', active:true, view_teams:[], perms:[], cards:null, view_all:false, direct_login:false};
+  const teams = lists('team').map(x => x.value), vt = u.view_teams||[], full = S.me.user.role === 'admin';
+  const roles = Object.entries(ROLES).filter(([k]) => full || (k !== 'admin' && k !== 'subadmin'));
+  S.um = {role:u.role, custom:Array.isArray(u.cards)};
+  openModal(`<header><div class="av">${esc(initials(u.name||'+'))}</div><h3>${id?'Edit person':'Add person'}</h3><button class="iconbtn x" onclick="closeModal()">${ic('x')}</button></header>
+  <div class="bd">
+    <div class="grid g2"><label class="fld"><span>Job ID *</span><input id="u_job" value="${esc(u.job_id||'')}" placeholder="e.g. SM-1101"></label>
+      <label class="fld"><span>Full name *</span><input id="u_name" value="${esc(u.name||'')}"></label></div>
+    <div class="grid g2"><label class="fld"><span>Official email</span><input id="u_email" type="email" value="${esc(u.email||'')}" placeholder="name@drc.ngo"></label>
+      <label class="fld"><span>Designation</span><input id="u_des" value="${esc(u.designation||'')}"></label></div>
+    <div class="grid g2"><label class="fld"><span>Own team</span><select id="u_team"><option value="">— No team —</option>${teams.concat(u.team && !teams.includes(u.team) ? [u.team] : []).map(t => `<option ${t===u.team?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+      <label class="fld"><span>Role</span><select id="u_role" onchange="umRole(this.value)">${roles.map(([k,l]) => `<option value="${k}" ${k===u.role?'selected':''}>${l}</option>`).join('')}</select></label></div>
+    <div class="fld" id="u_seebox"><span>${ic('users')} Can see which teams' attendance & dashboard</span>
+      <label class="switch" style="font-size:13px"><input type="checkbox" id="u_all" ${u.view_all?'checked':''} onchange="document.getElementById('u_vtbox').style.opacity=this.checked?.4:1"> All teams (everyone)</label>
+      <div class="ckgrid" id="u_vtbox" style="opacity:${u.view_all?.4:1}">${teams.map((t,i) => `<label><input type="checkbox" class="u_vt" data-i="${i}" ${vt.includes(t)?'checked':''}>${esc(t)}</label>`).join('') || '<span class="muted">Add teams first in “Camps, vehicles & lists”.</span>'}</div>
+      <div class="muted" style="font-weight:500;font-size:12px">Nothing ticked = sees only own attendance. Admin & HoP always see everyone.</div></div>
+    <div class="fld"><span>${ic('grid')} Dashboard cards</span>
+      <label class="switch" style="font-size:13px"><input type="checkbox" id="u_cc" ${S.um.custom?'checked':''} onchange="document.getElementById('u_cards').style.display=this.checked?'flex':'none'"> Choose cards for this person (otherwise uses the role's default)</label>
+      <div class="ckgrid" id="u_cards" style="display:${S.um.custom?'flex':'none'}">${Object.entries(CARDS).map(([k,l]) => `<label><input type="checkbox" class="u_cd" value="${k}" ${(u.cards||[]).includes(k)?'checked':''}>${l}</label>`).join('')}</div></div>
+    ${full ? `<div class="fld" id="u_permbox" style="display:${u.role==='subadmin'?'flex':'none'}"><span>${ic('shield')} Sub-admin can…</span>
+      <div class="ckgrid" style="flex-direction:column;align-items:stretch">${Object.entries(PERMS).map(([k,l]) => `<label><input type="checkbox" class="u_pm" value="${k}" ${(u.perms||[]).includes(k)?'checked':''}>${l}</label>`).join('')}</div>
+      <div class="muted" style="font-weight:500;font-size:12px">Nothing ticked = view only. Sub-admins can never change Admins or other Sub-admins.</div></div>
+    <label class="switch"><input type="checkbox" id="u_dl" ${u.direct_login?'checked':''}> Sign in on any device with official email — no approval needed</label>` : ''}
+    <label class="switch"><input type="checkbox" id="u_active" ${u.active!==false?'checked':''}> Active (can sign in)</label>
+    <div id="uerr"></div></div>
+  <div class="ft"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="usave" onclick="saveUser('${id||''}')">${ic('check')} Save</button></div>`);
+}
+function umRole(r){
+  const pb = $('#u_permbox'); if(pb) pb.style.display = r === 'subadmin' ? 'flex' : 'none';
+  const dl = $('#u_dl'); if(dl && (r === 'admin' || r === 'subadmin') && S.um.role !== r) dl.checked = true;
+  S.um.role = r;
+}
+async function saveUser(id){
+  const teams = lists('team').map(x => x.value);
+  const vt = [...document.querySelectorAll('.u_vt')].filter(c => c.checked).map(c => teams[+c.dataset.i]);
+  const team = $('#u_team').value, role = $('#u_role').value;
+  if(role === 'manager' && team && !vt.includes(team)) vt.push(team);
+  if(($('#u_dl')?.checked) && !$('#u_email').value.trim()) return $('#uerr').innerHTML = '<div class="err">Email sign-in needs an official email address.</div>';
+  const p = { id: id||null, job_id:$('#u_job').value, name:$('#u_name').value, email:$('#u_email').value, designation:$('#u_des').value, team, role,
+    view_teams:vt, view_all:$('#u_all').checked, active:$('#u_active').checked,
+    cards: $('#u_cc').checked ? [...document.querySelectorAll('.u_cd')].filter(c => c.checked).map(c => c.value) : null };
+  if($('#u_permbox')){ p.perms = [...document.querySelectorAll('.u_pm')].filter(c => c.checked).map(c => c.value); p.direct_login = $('#u_dl').checked; }
+  const b = $('#usave'); b.disabled = true;
+  try{ await api('att_admin_save_user', {p}); closeModal(); toast('Saved'); await loadAdminUsers(); await loadMe(); drawPeople(); }
+  catch(e){ if(S.token){ $('#uerr').innerHTML = `<div class="err">${esc(errText(e))}</div>`; b.disabled = false; } }
+}
+function delUser(id){
+  const u = S.adminUsers.find(x => x.id === id);
+  askConfirm('Delete person?', `Delete <b>${esc(u.name)}</b> (${esc(u.job_id)}) and all their attendance records? To keep history, make them Inactive instead.`, 'Delete',
+    async () => { await api('att_admin_delete_user', {p_id:id}); toast('Deleted'); await loadAdminUsers(); drawPeople(); });
+}
+function templateCSV(){ download('DRC_Attendance_Staff_Template.csv', [['Job ID','Name','Email','Designation','Team','Role'],['SM-2001','Full Name','name@drc.ngo','Site Management Officer','Site Management – Team A','Employee'],['SM-2000','Manager Name','manager@drc.ngo','Site Management Manager','Site Management – Team A','Manager']]); }
+function loadXLSX(){ return window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the Excel reader. Check your internet.')); document.head.appendChild(s); }); }
+async function importFile(inp){
+  const f = inp.files[0]; inp.value = ''; if(!f) return;
+  try{
+    await loadXLSX(); const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''});
+    const key = k => String(k).toLowerCase().replace(/[^a-z]/g,'');
+    const MAP = {jobid:'job_id',employeeid:'job_id',staffid:'job_id',id:'job_id',empid:'job_id',name:'name',fullname:'name',employeename:'name',staffname:'name',
+      email:'email',officialemail:'email',emailaddress:'email',mail:'email',designation:'designation',title:'designation',position:'designation',
+      team:'team',unit:'team',department:'team',teamname:'team',role:'role',accesslevel:'role'};
+    const roleOf = v => { v = String(v||'').toLowerCase(); if(/admin/.test(v)) return 'admin'; if(/head|hop/.test(v)) return 'hop'; if(/manag|lead|supervis/.test(v)) return 'manager'; return 'employee'; };
+    const rows = raw.map(r => { const o = {}; Object.keys(r).forEach(k => { const m = MAP[key(k)]; if(m && !o[m]) o[m] = String(r[k]).trim(); }); o.role = roleOf(o.role); return o; }).filter(o => o.job_id && o.name);
+    if(!rows.length) throw new Error('No rows found. The file needs at least “Job ID” and “Name” columns.');
+    openModal(`<header><h3>${ic('upload')} Import ${rows.length} people</h3><button class="iconbtn x" onclick="closeModal()">${ic('x')}</button></header>
+      <div class="bd"><div class="note">Existing Job IDs will be updated; new ones added. New teams are created automatically.</div>
+      <div class="tablewrap" style="max-height:44vh"><table><thead><tr><th>Job ID</th><th>Name</th><th>Email</th><th>Team</th><th>Role</th></tr></thead><tbody>${rows.slice(0,200).map(r => `<tr><td>${esc(r.job_id)}</td><td>${esc(r.name)}</td><td>${esc(r.email||'')}</td><td>${esc(r.team||'')}</td><td>${ROLES[r.role]}</td></tr>`).join('')}</tbody></table></div><div id="ierr"></div></div>
+      <div class="ft"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="ibtn">${ic('check')} Import</button></div>`, true);
+    $('#ibtn').onclick = async () => { $('#ibtn').disabled = true;
+      try{ const n = await api('att_admin_import_users', {p:rows}); closeModal(); toast(n+' people imported'); await loadMe(); await loadAdminUsers(); drawPeople(); }
+      catch(e){ if(S.token){ $('#ierr').innerHTML = `<div class="err">${esc(errText(e))}</div>`; $('#ibtn').disabled = false; } } };
+  }catch(e){ toast(errText(e)); }
+}
+const LISTDEF = [['team','Teams','users','e.g. Site Management – Team C'],['camp','Camps','tent','e.g. Camp 4'],['location','Locations / blocks inside camps','pin','e.g. Block C'],
+  ['vehicle','Vehicles','car','e.g. DRC Car 03 (Cha-11-2233)'],['work_type','Work types','briefcase','e.g. Distribution'],['leave_type','Leave types','umbrella','e.g. Study leave'],['holiday','Holidays (no attendance)','calendar','']];
+function admLists(){
+  $('#adm').innerHTML = `<div class="grid g2">${LISTDEF.map(([k,l,i,ph]) => {
+    const items = lists(k).slice().sort((a,b) => k === 'holiday' ? a.value.localeCompare(b.value) : (a.parent||'').localeCompare(b.parent||'') || a.sort-b.sort);
+    return `<div class="card"><h3>${ic(i)} ${l} <small>${items.length}</small></h3>
+      <div class="chips listchips" style="margin-bottom:12px">${items.map(x => `<span class="chip">${k==='holiday'?esc(fmtDate(x.value,{year:'numeric'})):esc(x.value)}${x.parent?` <span class="muted" style="font-size:11px">· ${esc(x.parent)}</span>`:''}<button title="Remove" onclick="listDel(${x.id})">${ic('x')}</button></span>`).join('') || '<span class="muted" style="font-size:13px">Nothing added yet.</span>'}</div>
+      <div class="row" style="flex-wrap:nowrap">${k==='location' ? `<select id="lp_${k}" style="max-width:150px"><option value="">Any camp</option>${lists('camp').map(c => `<option>${esc(c.value)}</option>`).join('')}</select>` : ''}
+        <input id="la_${k}" ${k==='holiday'?'type="date"':''} placeholder="${esc(ph)}" onkeydown="if(event.key==='Enter')listAdd('${k}')"><button class="btn primary" onclick="listAdd('${k}')">${ic('plus')}</button></div></div>`; }).join('')}</div>`;
+}
+async function listAdd(k){
+  const v = $('#la_'+k).value.trim(); if(!v) return;
+  if(lists(k).some(x => x.value.toLowerCase() === v.toLowerCase() && (x.parent||'') === ($('#lp_'+k)?.value||''))) return toast('Already in the list');
+  try{ await api('att_admin_list_add', {p_kind:k, p_value:v, p_parent:$('#lp_'+k)?.value||null}); await loadMe(); admLists(); $('#la_'+k)?.focus(); }
+  catch(e){ toast(errText(e)); }
+}
+async function listDel(id){ try{ await api('att_admin_list_delete', {p_id:id}); await loadMe(); admLists(); }catch(e){ toast(errText(e)); } }
+function admSettings(){
+  const st = S.me.settings, days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  $('#adm').innerHTML = `<div class="grid g2">
+  <div class="card"><h3>${ic('clock')} Daily attendance window <small>Asia/Dhaka time</small></h3>
+    <div class="grid g2"><label class="fld"><span>Opens at</span><input type="time" id="s_ws" value="${esc(st.window_start)}"></label><label class="fld"><span>Closes at (locks after)</span><input type="time" id="s_we" value="${esc(st.window_end)}"></label></div>
+    <label class="fld" style="margin-top:14px"><span>Missed days that can be submitted late</span><input type="number" id="s_bf" min="0" max="10" value="${esc(st.backfill_days)}"></label>
+    <div class="muted" style="font-size:12px;margin-top:6px">1 = only the previous working day. Late entries can only be given inside the window above. 0 = no late entries.</div>
+    <label class="switch" style="margin-top:14px"><input type="checkbox" id="s_edit" ${st.allow_edit!==false?'checked':''}> Staff can edit today's entry while the window is open</label>
+    <label class="switch" style="margin-top:10px"><input type="checkbox" id="s_ra" ${st.require_approval===true?'checked':''}> Extra security: new devices must be approved before use (admins with “email sign-in” skip this)</label>
+    <label class="switch" style="margin-top:10px"><input type="checkbox" id="s_mapp" ${st.manager_approve!==false?'checked':''}> Managers can approve new devices of their own team</label></div>
+  <div class="card"><h3>${ic('calendar')} Working days</h3>
+    <div class="ckgrid">${days.map((d,i) => `<label><input type="checkbox" class="s_wd" value="${i}" ${(st.work_days||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">No attendance is needed (and nobody is marked Declined) on non-working days and holidays.</div>
+    <h3 style="margin-top:20px">${ic('building')} Header text</h3>
+    <div class="grid g2"><label class="fld"><span>Unit / programme</span><input id="s_unit" value="${esc(st.unit||'')}"></label><label class="fld"><span>Location code</span><input id="s_loc" value="${esc(st.location||'')}"></label></div></div>
+  </div><div id="serr" style="margin-top:12px"></div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn primary big" id="sbtn" onclick="saveSettings()">${ic('check')} Save settings</button></div>`;
+}
+async function saveSettings(){
+  const p = { window_start:$('#s_ws').value, window_end:$('#s_we').value, backfill_days:Math.max(0,Math.min(10,parseInt($('#s_bf').value)||0)),
+    allow_edit:$('#s_edit').checked, manager_approve:$('#s_mapp').checked, require_approval:$('#s_ra').checked, work_days:[...document.querySelectorAll('.s_wd')].filter(c => c.checked).map(c => +c.value), unit:$('#s_unit').value.trim()||'Site Management', location:$('#s_loc').value.trim() };
+  if(!p.window_start || !p.window_end) return $('#serr').innerHTML = '<div class="err">Please set both times.</div>';
+  try{ await api('att_admin_save_settings', {p}); await loadMe(); toast('Settings saved'); renderApp(); }
+  catch(e){ if(S.token) $('#serr').innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+}
+function admCards(){
+  const cards = S.me.settings.cards||{}, roles = ['subadmin','hop','manager','employee'];
+  $('#adm').innerHTML = `<div class="card"><h3>${ic('grid')} Who can see which dashboard card</h3>
+    <div class="note" style="margin-bottom:12px">These are the defaults for each role. Cards always show only the people a person is allowed to see (employees = themselves, managers = their teams). You can also pick different cards for one person in People → Edit. Admins see every card.</div>
+    <div class="tablewrap"><table><thead><tr><th>Card</th>${roles.map(r => `<th style="text-align:center">${ROLES[r]}</th>`).join('')}</tr></thead><tbody>
+    ${Object.entries(CARDS).map(([k,l]) => `<tr><td><b>${l}</b></td>${roles.map(r => `<td style="text-align:center"><input type="checkbox" class="cv" data-k="${k}" data-r="${r}" style="width:18px;height:18px;accent-color:var(--drc)" ${(cards[k]||[]).includes(r)?'checked':''}></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn primary" onclick="saveCards()">${ic('check')} Save access</button></div></div>`;
+}
+async function saveCards(){
+  const c = {}; Object.keys(CARDS).forEach(k => c[k] = []);
+  document.querySelectorAll('.cv').forEach(x => { if(x.checked) c[x.dataset.k].push(x.dataset.r); });
+  try{ await api('att_admin_save_settings', {p:{cards:c}}); await loadMe(); toast('Dashboard access saved'); }catch(e){ toast(errText(e)); }
+}
+
+boot();
+</script>
+</body>
+</html>
